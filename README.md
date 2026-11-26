@@ -39,6 +39,8 @@ Phần kỹ năng cần một cụm Kafka để chạy thử. Cách dựng cụm
 - `.agents/skills/teach/` cho Antigravity;
 - `.claude/skills/teach/` cho Claude Code.
 
+Năm skill hỗ trợ việc dạy (`grilling`, `research`, `domain-modeling`, `wait-what`, `wizard`) chép từ `D:\Workspace\study\engineering-skills\.agents\skills` vào cả hai chỗ trên. `AGENTS.md` nói khi nào agent dùng từng skill; `CLAUDE.md` chỉ import `AGENTS.md` để Claude Code đọc được.
+
 Cập nhật skill: `npx skills@latest update -p -y` (cập nhật bản trong `.agents/skills/`), rồi chép đè sang `.claude/skills/teach/`.
 
 `assets/` và `scripts/html2md.py` cũng chép từ `study\k8s-argo`, để bài học hai repo cùng giao diện và cùng cách sinh `.md`.
