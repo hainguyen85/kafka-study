@@ -16,31 +16,77 @@
 <div class="mission"><b>Liên quan tới mission</b>
 Khi bạn nói "producer bật idempotence rồi", người nghe hay hiểu thành "không bao giờ trùng". Sai. Sau bài này bạn nói được chính xác nó chặn trùng ở đâu, không chặn ở đâu, và cấu hình thế nào để không ai vô tình tắt nó.</div>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn giải thích được cơ chế producer ID + sequence number, dự đoán đúng kết quả của 4 tình huống gửi lại (mô phỏng ở mục 3), và viết được cấu hình Spring Kafka tường minh khiến cấu hình sai lộ ra ngay lúc khởi động.</p>
+<p class="win"><b>Thắng lợi của bài này:</b> bạn giải thích được cơ chế producer ID + sequence number, dự đoán đúng kết quả của 4 tình huống gửi lại (mô phỏng ở mục 6), và viết được cấu hình Spring Kafka tường minh khiến cấu hình sai lộ ra ngay lúc khởi động.</p>
 
-<h2>1. Kiến thức tối thiểu (có nguồn)</h2>
-<ol class="steps">
-<li><b>Vấn đề gốc: không nhận được ack thì phải gửi lại.</b> Producer không biết lần gửi trước đã ghi hay chưa, nên gửi lại; nếu lần trước thật ra đã ghi thì log có hai bản. Docs gọi đó là at-least-once: "the message may be written to the log again during resending if the original request had in fact succeeded." <a href="https://kafka.apache.org/44/design/design/">[Design: Message Delivery Semantics]</a></li>
-<li><b>Cơ chế:</b> "the broker assigns each producer an ID and deduplicates messages using a sequence number that is sent by the producer along with every message." Diễn ra như sau:
-  <ul class="tight">
-  <li>Mỗi producer có một <b>producer ID (PID)</b> do broker cấp. Mỗi batch gửi vào một partition mang một <b>sequence number</b> tăng dần.</li>
-  <li>Broker nhớ sequence cuối của từng PID. Retry mang lại đúng sequence cũ, nên broker nhận ra "đã có" và không ghi thêm.</li>
-  </ul>
-  <a href="https://kafka.apache.org/44/design/design/">[Design]</a></li>
-<li><b>Hai thứ bạn được:</b> "producer retries will no longer introduce duplicates" <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[KafkaProducer javadoc]</a>, và <b>thứ tự được giữ</b> kể cả khi có nhiều request đang bay: docs của <code>max.in.flight.requests.per.connection</code> nói giá trị &gt; 1 cộng retry có thể đảo thứ tự khi idempotence tắt, còn khi idempotence bật thì thứ tự được giữ. <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a></li>
-<li><b>Thứ bạn không được: trùng do ứng dụng gửi lại.</b> Javadoc: "it is imperative to avoid application level re-sends since these cannot be de-duplicated", và "the producer can only guarantee idempotence for messages sent within a single session." Restart producer là session mới, PID mới; gửi lại cùng nội dung là bản ghi mới với broker. <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[KafkaProducer javadoc]</a> Chống trùng loại này phải làm ở consumer (Bài 7).</li>
-<li><b>Ba điều kiện bắt buộc:</b> <code>acks=all</code>, <code>retries</code> &gt; 0, <code>max.in.flight.requests.per.connection</code> ≤ 5 (mô tả config nói broker chỉ giữ thông tin 5 batch gần nhất của mỗi producer). Mặc định của client đã thoả cả ba. <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a></li>
-<li><b>Mặc định bật, nhưng có thể bị tắt âm thầm.</b> <code>enable.idempotence</code> mặc định <code>true</code> từ Kafka 3.0. "Idempotence is enabled by default if no conflicting configurations are set." Nếu cấu hình xung đột (ví dụ <code>acks=1</code>):
-  <ul class="tight">
-  <li>bạn <b>không ghi</b> <code>enable.idempotence</code>: client tắt nó và chạy tiếp, không báo gì;</li>
-  <li>bạn <b>ghi tường minh</b> <code>enable.idempotence=true</code>: client ném <code>ConfigException</code>.</li>
-  </ul>
-  <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a> <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[Javadoc]</a></li>
+<h2>1. Vấn đề: gửi lại sinh bản trùng</h2>
+<p>Không nhận được ack thì producer phải gửi lại. Producer không biết lần gửi trước đã ghi hay chưa. Nếu lần trước thật ra đã ghi thì log có hai bản. Docs gọi đó là at-least-once: "the message may be written to the log again during resending if the original request had in fact succeeded." <a href="https://kafka.apache.org/44/design/design/">[Design: Message Delivery Semantics]</a></p>
+
+<h2>2. Cơ chế: producer ID và sequence number</h2>
+<p>Docs: "the broker assigns each producer an ID and deduplicates messages using a sequence number that is sent by the producer along with every message." <a href="https://kafka.apache.org/44/design/design/">[Design]</a></p>
+<ul class="tight">
+<li>Mỗi producer có một <b>producer ID (PID)</b> do broker cấp.</li>
+<li>Mỗi batch gửi vào một partition mang một <b>sequence number</b> tăng dần.</li>
+<li>Broker nhớ sequence của các batch gần nhất theo từng PID. Retry mang lại đúng sequence cũ, nên broker nhận ra "đã có" và không ghi thêm.</li>
+</ul>
+<p><b>Thứ bạn được thứ nhất: retry không sinh bản trùng.</b> "producer retries will no longer introduce duplicates" <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[KafkaProducer javadoc]</a></p>
+<figure class="diagram">
+<script type="text/mermaid">
+sequenceDiagram
+participant P as Producer (PID 7)
+participant B as Leader partition
+P->>B: batch A (PID 7, seq 0)
+Note over B: ghi A ở offset 10, nhớ: PID 7 đã có seq 0
+B--xP: ack mất trên đường về
+Note over P: không có ack, retry đúng batch cũ
+P->>B: retry batch A (PID 7, seq 0)
+Note over B: PID 7 đã có seq 0: không ghi lần nữa
+B-->>P: ack
+Note over P,B: log chỉ có một bản A
+</script>
+<figcaption>Sequence: retry mang lại đúng PID và sequence cũ, nên broker nhận ra bản trùng và không ghi thêm.</figcaption>
+</figure>
+<p><b>Thứ bạn được thứ hai: thứ tự được giữ</b> kể cả khi có nhiều request đang bay. Docs của <code>max.in.flight.requests.per.connection</code> nói giá trị &gt; 1 cộng retry có thể đảo thứ tự khi idempotence tắt; khi idempotence bật thì thứ tự được giữ. <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a></p>
+<figure class="diagram">
+<script type="text/mermaid">
+sequenceDiagram
+participant P as Producer (PID 7)
+participant B as Leader partition
+P->>B: batch A (seq 0)
+P->>B: batch B (seq 1)
+B--xP: batch A lỗi tạm thời, chưa ghi
+Note over B: chờ seq 0, nhận seq 1: nhảy cóc, từ chối B
+B--xP: batch B bị từ chối
+P->>B: gửi lại batch A (seq 0)
+B-->>P: ok, offset 10
+P->>B: gửi lại batch B (seq 1)
+B-->>P: ok, offset 11
+Note over P,B: log: A rồi B, đúng thứ tự gửi
+</script>
+<figcaption>Sequence: broker từ chối batch có sequence nhảy cóc, nên batch đi sau không vượt được batch đang retry.</figcaption>
+</figure>
+
+<h2>3. Giới hạn: chỉ trong một session</h2>
+<ul>
+<li><b>Không chặn được trùng do ứng dụng gửi lại.</b> Javadoc: "it is imperative to avoid application level re-sends since these cannot be de-duplicated", và "the producer can only guarantee idempotence for messages sent within a single session." Restart producer là session mới, PID mới; gửi lại cùng nội dung là bản ghi mới với broker. <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[KafkaProducer javadoc]</a> Chống trùng loại này phải làm ở consumer (Bài 7).</li>
 <li><b>Khi lỗi vẫn lọt qua:</b> nếu <code>send</code> vẫn báo lỗi dù retry vô hạn (ví dụ message hết hạn trong buffer trước khi gửi), javadoc khuyên đóng producer và kiểm tra message cuối để chắc nó không bị trùng. Gặp <code>OutOfOrderSequenceException</code> thì vẫn gửi tiếp được nhưng có thể sai thứ tự; muốn giữ thứ tự, đóng producer và tạo mới. <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[Javadoc]</a></li>
 <li><b>Nối sang Bài 7:</b> đặt <code>transactional.id</code> thì idempotence được bật kèm ("enable.idempotence is implied"), và ID này có ý nghĩa qua nhiều session của producer. <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a></li>
-</ol>
+</ul>
 
-<h2>2. Cấu hình trong Spring Boot</h2>
+<h2>4. Điều kiện bật và cách bị tắt âm thầm</h2>
+<p>Ba điều kiện bắt buộc. Mặc định của client đã thoả cả ba. <a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a></p>
+<ol class="tight">
+<li><code>acks=all</code>.</li>
+<li><code>retries</code> &gt; 0.</li>
+<li><code>max.in.flight.requests.per.connection</code> ≤ 5 (mô tả config nói broker chỉ giữ thông tin 5 batch gần nhất của mỗi producer).</li>
+</ol>
+<p><code>enable.idempotence</code> mặc định <code>true</code> từ Kafka 3.0: "Idempotence is enabled by default if no conflicting configurations are set." Nếu cấu hình xung đột (ví dụ <code>acks=1</code>):</p>
+<ul class="tight">
+<li>bạn <b>không ghi</b> <code>enable.idempotence</code>: client tắt nó và chạy tiếp, không báo gì;</li>
+<li>bạn <b>ghi tường minh</b> <code>enable.idempotence=true</code>: client ném <code>ConfigException</code>.</li>
+</ul>
+<p><a href="https://kafka.apache.org/44/configuration/producer-configs/">[Producer configs]</a> <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[Javadoc]</a></p>
+
+<h2>5. Cấu hình trong Spring Boot</h2>
 <p>Spring Boot không đổi mặc định của producer (<a href="../research/0002-spring-kafka.md">research/0002</a>), nên với kafka-clients 4.x <b>không cấu hình gì cũng đã bật idempotence</b>. Vấn đề là nó bị tắt âm thầm khi ai đó đặt <code>acks: "1"</code> để "chạy nhanh hơn". Cách phòng: ghi tường minh, để cấu hình sai thành lỗi khởi động chứ không thành mất an toàn thầm lặng.</p>
 <pre><code>spring:
   kafka:
@@ -64,8 +110,8 @@ java -jar target/producer-durability-0.0.1-SNAPSHOT.jar --spring.profiles.active
 <label class="tick"><input type="checkbox" data-step="1"> Tôi đã thấy ConfigException và đọc được giá trị thật trong log</label>
 </div>
 
-<h2>3. Mô phỏng: bốn kiểu gửi lại</h2>
-<p>Một partition, xem log broker ghi gì. Mô phỏng theo mô hình ở mục 1, không phải client thật. Với mỗi nút, <b>đoán trước</b> rồi bấm, lần lượt khi bật và khi tắt idempotence (đổi ô tick sẽ làm lại từ đầu).</p>
+<h2>6. Mô phỏng: bốn kiểu gửi lại</h2>
+<p>Một partition, xem log broker ghi gì. Mô phỏng theo mô hình ở mục 2, không phải client thật. Với mỗi nút, <b>đoán trước</b> rồi bấm, lần lượt khi bật và khi tắt idempotence (đổi ô tick sẽ làm lại từ đầu).</p>
 <div id="isim"></div>
 <ol class="tight">
 <li><b>"Gửi, ack bị mất trên đường về"</b>: broker đã ghi, producer tự retry. Bật: không trùng. Tắt: trùng.</li>
@@ -73,7 +119,7 @@ java -jar target/producer-durability-0.0.1-SNAPSHOT.jar --spring.profiles.active
 <li><b>"Gửi, producer crash trước khi nhận ack, restart rồi gửi lại"</b>: cùng tình huống ack không về như nút thứ hai, nhưng producer chết trước khi kịp retry. Nhìn ô Broker: nó nhớ seq của PID cũ, còn PID mới chưa có gì để so. Bật hay tắt đều <b>trùng</b>: đây là giới hạn "single session".</li>
 </ol>
 
-<h2>4. Usecase</h2>
+<h2>7. Usecase</h2>
 <p class="uc-index-link"><a href="../reference/0005-usecase-index.html">Xem mọi usecase của khoá học</a></p>
 <h3 id="uc-a">(a) Logistics: DELIVERED đến trước PICKED_UP</h3>
 <p>Team giao hàng đặt <code>acks: "1"</code> cho nhanh. Idempotence tắt âm thầm (điều kiện 1 bị vi phạm). Một ngày broker chập chờn, batch PICKED_UP lỗi tạm thời, batch DELIVERED đi trước, PICKED_UP được retry sau. Consumer thấy đơn "đã giao" rồi mới "đã lấy hàng". Không ai đổi cấu hình idempotence, không có lỗi nào trong log. Xử lý: <code>acks=all</code> và ghi tường minh <code>enable.idempotence=true</code>.</p>
@@ -140,11 +186,11 @@ classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
 <li><b>Liên quan gì tới transaction?</b> Đặt <code>transactional.id</code> thì idempotence được bật kèm, và ID đó có ý nghĩa qua nhiều session (Bài 7).</li>
 </ul>
 
-<h2>5. Tự nói thành lời</h2>
+<h2>8. Tự nói thành lời</h2>
 <p>Trong 45 giây: <i>"Idempotent producer chặn trùng bằng ... Nó giữ được thứ tự vì ... Nó không chặn được ... vì ... Để không ai tắt nó vô tình, mình cấu hình ..."</i></p>
 <p><b>Ôn nhanh:</b> <a href="../summaries/0010-idempotent-producer.md">tóm tắt Bài 4b</a> (đọc sau khi đã tự nói).</p>
 
-<h2>6. Kiểm tra</h2>
+<h2>9. Kiểm tra</h2>
 <div id="quiz"></div>
 
 <h2>Nguồn nên đọc</h2>
