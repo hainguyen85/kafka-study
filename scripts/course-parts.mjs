@@ -1,4 +1,4 @@
-// Cấu trúc khoá học: phần học và thứ tự bài. Dùng chung cho build_portal.mjs và build_pages.mjs.
+// Cấu trúc khoá học: phần học và thứ tự bài. build_portal.mjs đọc file này (portal, cũng là trang GitHub Pages).
 export const PARTS = [
   { title: 'Phần 1 · Nền tảng', lessons: ['0001-kafka-big-picture', '0002-key-partition-offset', '0003-build-cluster'] },
   { title: 'Phần 2 · Producer', lessons: ['0004-producer-durability', '0010-idempotent-producer'] },

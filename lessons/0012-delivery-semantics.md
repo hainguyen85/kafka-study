@@ -10,21 +10,30 @@ Bài 4 lo phía ghi, Bài 5 lo phía đọc. Ngữ nghĩa giao hàng là kết q
 
 **Thắng lợi của bài này:** với một luồng dữ liệu bất kỳ, bạn chọn ngữ nghĩa giao hàng, chỉ ra producer và consumer phải cấu hình gì để đạt nó, và chỉ ra chỗ ngữ nghĩa đó có thể bị phá.
 
-## 1. Kiến thức tối thiểu (có nguồn)
+## 1. Ba ngữ nghĩa giao hàng
 
-1. **Ba ngữ nghĩa** theo docs: [[Design: Message Delivery Semantics]](https://kafka.apache.org/44/design/design/)
-   - **At most once**: "Messages may be lost but are never redelivered."
-   - **At least once**: "Messages are never lost but may be redelivered."
-   - **Exactly once**: "Each message is processed once and only once."
-2. **Ngữ nghĩa là của cả chuỗi, có hai nửa.** Nửa ghi (producer → broker) và nửa đọc (broker → consumer → tác dụng phụ). Chuỗi yếu ở nửa nào thì yếu cả chuỗi: producer hoàn hảo mà consumer commit trước khi xử lý thì vẫn mất. [[Design]](https://kafka.apache.org/44/design/design/)
-3. **Nửa ghi.** Producer không retry thì có thể mất (at-most-once). Có retry thì không mất nhưng có thể ghi trùng (at-least-once). Retry cộng idempotence thì không trùng do retry trong một session ([Bài 4b](0010-idempotent-producer.md)). Độ bền phía broker (`acks=all`, `min.insync.replicas`) quyết định message đã ack có còn hay không ([Bài 4](0004-producer-durability.md)).
-4. **Nửa đọc: thứ tự giữa "xử lý" và "lưu vị trí".** Docs: đọc, *lưu vị trí*, rồi mới xử lý thì "corresponds to at-most-once" vì consumer chết giữa chừng thì message chưa được xử lý; đọc, xử lý, rồi *lưu vị trí* thì "corresponds to the at-least-once semantics". [[Design]](https://kafka.apache.org/44/design/design/) Trong Spring, "lưu vị trí" là thời điểm commit offset ([Bài 5](0005-consumer-offset-commit.md), mục "Commit offset xảy ra lúc nào").
-5. **Mặc định Kafka là at-least-once:** "Kafka guarantees at-least-once delivery by default". At-most-once phải tự chọn: tắt retry ở producer và commit offset trước khi xử lý. [[Design]](https://kafka.apache.org/44/design/design/)
-6. **Exactly-once có hai phạm vi khác nhau.**   [[Design]](https://kafka.apache.org/44/design/design/)
-   - **Kafka → Kafka:** đọc topic, ghi topic khác, và "write the offset to Kafka in the same transaction as the output topics". Kafka làm được bằng transaction + consumer `read_committed` ([Bài 7](0007-idempotent-consumer-transactions.md)).
-   - **Kafka → hệ thống ngoài (DB, API):** "generally requires cooperation with such systems". Hai cách docs nêu: two-phase commit (nhiều hệ thống không hỗ trợ), hoặc "letting the consumer store its offset in the same place as its output". Cách thực tế phổ biến: at-least-once + consumer idempotent, để tác dụng phụ chỉ xảy ra một lần dù message tới nhiều lần.
+Theo docs: [[Design: Message Delivery Semantics]](https://kafka.apache.org/44/design/design/)
 
-## 2. Chọn ngữ nghĩa theo loại dữ liệu
+- **At most once**: "Messages may be lost but are never redelivered."
+- **At least once**: "Messages are never lost but may be redelivered."
+- **Exactly once**: "Each message is processed once and only once."
+
+**Mặc định Kafka là at-least-once:** "Kafka guarantees at-least-once delivery by default". At-most-once phải tự chọn: tắt retry ở producer và commit offset trước khi xử lý. [[Design]](https://kafka.apache.org/44/design/design/)
+
+## 2. Ngữ nghĩa là của cả chuỗi: nửa ghi và nửa đọc
+
+Chuỗi có hai nửa: nửa ghi (producer → broker) và nửa đọc (broker → consumer → tác dụng phụ). Chuỗi yếu ở nửa nào thì yếu cả chuỗi: producer hoàn hảo mà consumer commit trước khi xử lý thì vẫn mất. [[Design]](https://kafka.apache.org/44/design/design/)
+
+- **Nửa ghi.** Producer không retry thì có thể mất (at-most-once). Có retry thì không mất nhưng có thể ghi trùng (at-least-once). Retry cộng idempotence thì không trùng do retry trong một session ([Bài 4b](0010-idempotent-producer.md)). Độ bền phía broker (`acks=all`, `min.insync.replicas`) quyết định message đã ack có còn hay không ([Bài 4](0004-producer-durability.md)).
+- **Nửa đọc: thứ tự giữa "xử lý" và "lưu vị trí".** Docs: đọc, *lưu vị trí*, rồi mới xử lý thì "corresponds to at-most-once" vì consumer chết giữa chừng thì message chưa được xử lý; đọc, xử lý, rồi *lưu vị trí* thì "corresponds to the at-least-once semantics". [[Design]](https://kafka.apache.org/44/design/design/) Trong Spring, "lưu vị trí" là thời điểm commit offset ([Bài 5](0005-consumer-offset-commit.md), mục "Commit offset xảy ra lúc nào").
+## 3. Exactly-once: hai phạm vi khác nhau
+
+- **Kafka → Kafka:** đọc topic, ghi topic khác, và "write the offset to Kafka in the same transaction as the output topics". Kafka làm được bằng transaction + consumer `read_committed` ([Bài 7](0007-idempotent-consumer-transactions.md)).
+- **Kafka → hệ thống ngoài (DB, API):** "generally requires cooperation with such systems". Hai cách docs nêu: two-phase commit (nhiều hệ thống không hỗ trợ), hoặc "letting the consumer store its offset in the same place as its output". Cách thực tế phổ biến: at-least-once + consumer idempotent, để tác dụng phụ chỉ xảy ra một lần dù message tới nhiều lần.
+
+[[Design]](https://kafka.apache.org/44/design/design/)
+
+## 4. Chọn ngữ nghĩa theo loại dữ liệu
 
 | Ngữ nghĩa | Đánh đổi | Hợp với (phân tích, không phải quy định) |
 |---|---|---|
@@ -35,7 +44,7 @@ Bài 4 lo phía ghi, Bài 5 lo phía đọc. Ngữ nghĩa giao hàng là kết q
 
 **Tài chính, ngân hàng, chứng khoán:** dòng tiền và lệnh gần như luôn ở dòng cuối; exactly-once của Kafka chỉ dùng cho các bước xử lý luồng giữa các topic; at-most-once chỉ cho dữ liệu hiển thị kiểu giá thời gian thực. Đây là lập luận từ phạm vi bảo đảm trong docs, không phải quy định của ngành; hệ thống cụ thể có thể chọn khác.
 
-## 3. Cấu hình Spring Boot cho từng ngữ nghĩa
+## 5. Cấu hình Spring Boot cho từng ngữ nghĩa
 
 Các đoạn dưới ghép từ docs Kafka và Spring Kafka ([research/0002](../research/0002-spring-kafka.md)). Đoạn có trong lab ghi rõ lab; đoạn không có trong lab là mẫu, chưa chạy thử.
 
@@ -136,7 +145,7 @@ void on(ConsumerRecord<String, String> rec) {
 
 Đây là profile `s10` của lab 05 (đã sửa lỗi, chưa chạy lại). Cấu hình đầy đủ và giới hạn: [Bài 7](0007-idempotent-consumer-transactions.md).
 
-## 4. Thực hành: chọn ngữ nghĩa cho 4 luồng
+## 6. Thực hành: chọn ngữ nghĩa cho 4 luồng
 
 Với mỗi luồng, viết ra: ngữ nghĩa, cấu hình producer, cấu hình consumer, chỗ có thể bị phá. Rồi mở đáp án.
 
@@ -152,7 +161,7 @@ Mở đáp án gợi ý
 3. **At-least-once + idempotent consumer** (khoá duy nhất theo mã sự kiện trong cùng transaction DB với bút toán), phía phát dùng outbox. Chỗ phá: dedup trong RAM, ack trước khi commit DB, hoặc khoá dedup là offset thay vì mã sự kiện.
 4. **Exactly-once trong Kafka**: transaction + `read_committed` ở consumer của `positions`. Chỗ phá: listener vừa ghi topic vừa gọi API ngoài (API không nằm trong transaction); consumer phía sau quên `read_committed` nên thấy cả dữ liệu đã abort.
 
-## 5. Usecase
+## 7. Usecase
 
 [Xem mọi usecase của khoá học](../reference/0005-usecase-index.md)
 
@@ -227,13 +236,13 @@ Note over K,DB: Không lỗi nào trong log. Thiếu nửa chịu được trùn
 - **Cấu hình at-most-once trong Spring?** Producer `retries: 0`, `acks: "1"`, tắt idempotence; listener `ack.acknowledge()` trước rồi mới xử lý.
 - **Vì sao transaction Kafka không cứu được SMS gửi hai lần?** Cuộc gọi ra ngoài không nằm trong transaction; abort và giao lại thì SMS đi lần nữa.
 
-## 6. Tự nói thành lời
+## 8. Tự nói thành lời
 
 Trong 60 giây: *"Ba ngữ nghĩa là ... Ngữ nghĩa của cả chuỗi phụ thuộc vào ... Với tiền thì mình chọn ... vì exactly-once của Kafka chỉ phủ ... Giá hiển thị thì ... vì ..."*
 
 **Ôn nhanh:** [tóm tắt Bài 5c](../summaries/0012-delivery-semantics.md) (đọc sau khi đã tự nói).
 
-## 7. Kiểm tra
+## 9. Kiểm tra
 
 <!-- quiz:quiz -->
 
@@ -322,4 +331,4 @@ Ngữ nghĩa của chuỗi do nửa yếu nhất quyết định. Offset đượ
 
 **Bài tiếp theo:** [Bài 6: poison pill, retry, DLT](0006-error-handling-dlt.md).
 
-> **Còn chỗ nào mơ hồ?** Hỏi thẳng giáo viên, ví dụ "two-phase commit với Kafka có làm được không?", "audit log nên chọn ngữ nghĩa nào?". Dán dòng kết quả quiz và đáp án bài tập mục 4.
+> **Còn chỗ nào mơ hồ?** Hỏi thẳng giáo viên, ví dụ "two-phase commit với Kafka có làm được không?", "audit log nên chọn ngữ nghĩa nào?". Dán dòng kết quả quiz và đáp án bài tập mục 6.

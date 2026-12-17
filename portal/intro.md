@@ -28,7 +28,7 @@ Ngoài bài học còn có bốn nhóm hỗ trợ ở thanh bên:
 
 ## Cách học một bài
 
-1. Đọc mục **Kiến thức tối thiểu**. Mỗi ý có link tới tài liệu gốc (kafka.apache.org, Spring Kafka, KIP).
+1. Đọc các **mục kiến thức** ở đầu bài (vấn đề, cơ chế, giới hạn...). Mỗi ý có link tới tài liệu gốc (kafka.apache.org, Spring Kafka, KIP).
 2. Chạy **mô phỏng** của bài (nút ở đầu bài) và đoán trước khi bấm.
 3. Làm phần **thực hành** trên cụm: lệnh và kết quả mong đợi có trong bài. Chỗ nào ghi "chưa chạy thử" là dự đoán từ tài liệu; kết quả thật của bạn mới là bằng chứng.
 4. **Tự nói thành lời** không nhìn tài liệu, rồi so với bản tóm tắt.

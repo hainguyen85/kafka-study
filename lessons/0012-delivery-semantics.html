@@ -18,27 +18,30 @@ Trong họp thiết kế, "luồng này at-least-once hay exactly-once?" là câ
 
 <p class="win"><b>Thắng lợi của bài này:</b> với một luồng dữ liệu bất kỳ, bạn chọn ngữ nghĩa giao hàng, chỉ ra producer và consumer phải cấu hình gì để đạt nó, và chỉ ra chỗ ngữ nghĩa đó có thể bị phá.</p>
 
-<h2>1. Kiến thức tối thiểu (có nguồn)</h2>
-<ol class="steps">
-<li><b>Ba ngữ nghĩa</b> theo docs: <a href="https://kafka.apache.org/44/design/design/">[Design: Message Delivery Semantics]</a>
-  <ul class="tight">
-  <li><b>At most once</b>: "Messages may be lost but are never redelivered."</li>
-  <li><b>At least once</b>: "Messages are never lost but may be redelivered."</li>
-  <li><b>Exactly once</b>: "Each message is processed once and only once."</li>
-  </ul></li>
-<li><b>Ngữ nghĩa là của cả chuỗi, có hai nửa.</b> Nửa ghi (producer → broker) và nửa đọc (broker → consumer → tác dụng phụ). Chuỗi yếu ở nửa nào thì yếu cả chuỗi: producer hoàn hảo mà consumer commit trước khi xử lý thì vẫn mất. <a href="https://kafka.apache.org/44/design/design/">[Design]</a></li>
+<h2>1. Ba ngữ nghĩa giao hàng</h2>
+<p>Theo docs: <a href="https://kafka.apache.org/44/design/design/">[Design: Message Delivery Semantics]</a></p>
+<ul class="tight">
+<li><b>At most once</b>: "Messages may be lost but are never redelivered."</li>
+<li><b>At least once</b>: "Messages are never lost but may be redelivered."</li>
+<li><b>Exactly once</b>: "Each message is processed once and only once."</li>
+</ul>
+<p><b>Mặc định Kafka là at-least-once:</b> "Kafka guarantees at-least-once delivery by default". At-most-once phải tự chọn: tắt retry ở producer và commit offset trước khi xử lý. <a href="https://kafka.apache.org/44/design/design/">[Design]</a></p>
+
+<h2>2. Ngữ nghĩa là của cả chuỗi: nửa ghi và nửa đọc</h2>
+<p>Chuỗi có hai nửa: nửa ghi (producer → broker) và nửa đọc (broker → consumer → tác dụng phụ). Chuỗi yếu ở nửa nào thì yếu cả chuỗi: producer hoàn hảo mà consumer commit trước khi xử lý thì vẫn mất. <a href="https://kafka.apache.org/44/design/design/">[Design]</a></p>
+<ul>
 <li><b>Nửa ghi.</b> Producer không retry thì có thể mất (at-most-once). Có retry thì không mất nhưng có thể ghi trùng (at-least-once). Retry cộng idempotence thì không trùng do retry trong một session (<a href="0010-idempotent-producer.html">Bài 4b</a>). Độ bền phía broker (<code>acks=all</code>, <code>min.insync.replicas</code>) quyết định message đã ack có còn hay không (<a href="0004-producer-durability.html">Bài 4</a>).</li>
 <li><b>Nửa đọc: thứ tự giữa "xử lý" và "lưu vị trí".</b> Docs: đọc, <em>lưu vị trí</em>, rồi mới xử lý thì "corresponds to at-most-once" vì consumer chết giữa chừng thì message chưa được xử lý; đọc, xử lý, rồi <em>lưu vị trí</em> thì "corresponds to the at-least-once semantics". <a href="https://kafka.apache.org/44/design/design/">[Design]</a> Trong Spring, "lưu vị trí" là thời điểm commit offset (<a href="0005-consumer-offset-commit.html">Bài 5</a>, mục "Commit offset xảy ra lúc nào").</li>
-<li><b>Mặc định Kafka là at-least-once:</b> "Kafka guarantees at-least-once delivery by default". At-most-once phải tự chọn: tắt retry ở producer và commit offset trước khi xử lý. <a href="https://kafka.apache.org/44/design/design/">[Design]</a></li>
-<li><b>Exactly-once có hai phạm vi khác nhau.</b>
-  <ul class="tight">
-  <li><b>Kafka → Kafka:</b> đọc topic, ghi topic khác, và "write the offset to Kafka in the same transaction as the output topics". Kafka làm được bằng transaction + consumer <code>read_committed</code> (<a href="0007-idempotent-consumer-transactions.html">Bài 7</a>).</li>
-  <li><b>Kafka → hệ thống ngoài (DB, API):</b> "generally requires cooperation with such systems". Hai cách docs nêu: two-phase commit (nhiều hệ thống không hỗ trợ), hoặc "letting the consumer store its offset in the same place as its output". Cách thực tế phổ biến: at-least-once + consumer idempotent, để tác dụng phụ chỉ xảy ra một lần dù message tới nhiều lần.</li>
-  </ul>
-  <a href="https://kafka.apache.org/44/design/design/">[Design]</a></li>
-</ol>
+</ul>
 
-<h2>2. Chọn ngữ nghĩa theo loại dữ liệu</h2>
+<h2>3. Exactly-once: hai phạm vi khác nhau</h2>
+<ul>
+<li><b>Kafka → Kafka:</b> đọc topic, ghi topic khác, và "write the offset to Kafka in the same transaction as the output topics". Kafka làm được bằng transaction + consumer <code>read_committed</code> (<a href="0007-idempotent-consumer-transactions.html">Bài 7</a>).</li>
+<li><b>Kafka → hệ thống ngoài (DB, API):</b> "generally requires cooperation with such systems". Hai cách docs nêu: two-phase commit (nhiều hệ thống không hỗ trợ), hoặc "letting the consumer store its offset in the same place as its output". Cách thực tế phổ biến: at-least-once + consumer idempotent, để tác dụng phụ chỉ xảy ra một lần dù message tới nhiều lần.</li>
+</ul>
+<p><a href="https://kafka.apache.org/44/design/design/">[Design]</a></p>
+
+<h2>4. Chọn ngữ nghĩa theo loại dữ liệu</h2>
 <table>
 <tr><th>Ngữ nghĩa</th><th>Đánh đổi</th><th>Hợp với (phân tích, không phải quy định)</th></tr>
 <tr><td><b>At-most-once</b></td><td>Nhanh, đơn giản; chấp nhận mất</td><td>Dữ liệu "mới nhất là đủ": giá chứng khoán hiển thị theo thời gian thực, vị trí xe, telemetry, metric. Tick mất thì tick sau thay ngay; xử lý lại tick cũ còn có hại</td></tr>
@@ -48,7 +51,7 @@ Trong họp thiết kế, "luồng này at-least-once hay exactly-once?" là câ
 </table>
 <p><b>Tài chính, ngân hàng, chứng khoán:</b> dòng tiền và lệnh gần như luôn ở dòng cuối; exactly-once của Kafka chỉ dùng cho các bước xử lý luồng giữa các topic; at-most-once chỉ cho dữ liệu hiển thị kiểu giá thời gian thực. Đây là lập luận từ phạm vi bảo đảm trong docs, không phải quy định của ngành; hệ thống cụ thể có thể chọn khác.</p>
 
-<h2>3. Cấu hình Spring Boot cho từng ngữ nghĩa</h2>
+<h2>5. Cấu hình Spring Boot cho từng ngữ nghĩa</h2>
 <p>Các đoạn dưới ghép từ docs Kafka và Spring Kafka (<a href="../research/0002-spring-kafka.md">research/0002</a>). Đoạn có trong lab ghi rõ lab; đoạn không có trong lab là mẫu, chưa chạy thử.</p>
 
 <h3>At-most-once</h3>
@@ -124,7 +127,7 @@ void on(ConsumerRecord&lt;String, String&gt; rec) {
 }   // ném exception thì transaction abort và record được giao lại</code></pre>
 <p>Đây là profile <code>s10</code> của lab 05 (đã sửa lỗi, chưa chạy lại). Cấu hình đầy đủ và giới hạn: <a href="0007-idempotent-consumer-transactions.html">Bài 7</a>.</p>
 
-<h2>4. Thực hành: chọn ngữ nghĩa cho 4 luồng</h2>
+<h2>6. Thực hành: chọn ngữ nghĩa cho 4 luồng</h2>
 <p>Với mỗi luồng, viết ra: ngữ nghĩa, cấu hình producer, cấu hình consumer, chỗ có thể bị phá. Rồi mở đáp án.</p>
 <ol class="tight">
 <li>Bảng giá cổ phiếu trên app môi giới, cập nhật nhiều lần mỗi giây.</li>
@@ -141,7 +144,7 @@ void on(ConsumerRecord&lt;String, String&gt; rec) {
 </ol>
 </details>
 
-<h2>5. Usecase</h2>
+<h2>7. Usecase</h2>
 <p class="uc-index-link"><a href="../reference/0005-usecase-index.html">Xem mọi usecase của khoá học</a></p>
 <h3 id="uc-a">(a) "Exactly-once" mà khách nhận hai SMS</h3>
 <p>Listener chạy trong transaction Kafka, gửi SMS rồi ghi sự kiện ra topic. Lần đầu ghi topic lỗi, transaction abort, record được giao lại, SMS đi lần hai. Transaction Kafka không rút lại được một cuộc gọi ra ngoài. Xử lý: tách việc gửi SMS sang consumer riêng đọc topic đã commit, và cho nó chống trùng.</p>
@@ -208,11 +211,11 @@ Note over K,DB: Không lỗi nào trong log. Thiếu nửa chịu được trùn
 <li><b>Vì sao transaction Kafka không cứu được SMS gửi hai lần?</b> Cuộc gọi ra ngoài không nằm trong transaction; abort và giao lại thì SMS đi lần nữa.</li>
 </ul>
 
-<h2>6. Tự nói thành lời</h2>
+<h2>8. Tự nói thành lời</h2>
 <p>Trong 60 giây: <i>"Ba ngữ nghĩa là ... Ngữ nghĩa của cả chuỗi phụ thuộc vào ... Với tiền thì mình chọn ... vì exactly-once của Kafka chỉ phủ ... Giá hiển thị thì ... vì ..."</i></p>
 <p><b>Ôn nhanh:</b> <a href="../summaries/0012-delivery-semantics.md">tóm tắt Bài 5c</a> (đọc sau khi đã tự nói).</p>
 
-<h2>7. Kiểm tra</h2>
+<h2>9. Kiểm tra</h2>
 <div id="quiz"></div>
 
 <h2>Nguồn nên đọc</h2>
@@ -221,7 +224,7 @@ Note over K,DB: Không lỗi nào trong log. Thiếu nửa chịu được trùn
 
 <p><b>Bài tiếp theo:</b> <a href="0006-error-handling-dlt.html">Bài 6: poison pill, retry, DLT</a>.</p>
 
-<div class="ask"><b>Còn chỗ nào mơ hồ?</b> Hỏi thẳng giáo viên, ví dụ "two-phase commit với Kafka có làm được không?", "audit log nên chọn ngữ nghĩa nào?". Dán dòng kết quả quiz và đáp án bài tập mục 4.</div>
+<div class="ask"><b>Còn chỗ nào mơ hồ?</b> Hỏi thẳng giáo viên, ví dụ "two-phase commit với Kafka có làm được không?", "audit log nên chọn ngữ nghĩa nào?". Dán dòng kết quả quiz và đáp án bài tập mục 6.</div>
 </main>
 
 <script src="../assets/diagram.js"></script>
