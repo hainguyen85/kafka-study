@@ -6,3 +6,6 @@ out/
 
 # bản đóng gói portal để publish artifact
 dist/
+
+# site GitHub Pages (scripts/build_pages.mjs)
+_site/
