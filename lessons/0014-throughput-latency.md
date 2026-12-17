@@ -6,8 +6,6 @@
 
 Kafka không sập khi quá tải: nó để dữ liệu chờ. Chờ ở bộ đệm của producer thì thread gửi bị chặn; chờ trên đĩa broker thì consumer tụt lại (lag). Bài này dạy bạn đọc và điều khiển hai chỗ chờ đó.
 
-> **Liên quan tới mission** Mission đã mở rộng sang mảng quá tải và độ trễ. Câu bạn sẽ gặp: "giờ mở cửa phiên lệnh dồn gấp 10, hệ thống chịu được không?", "bảng giá cần độ trễ thấp, cấu hình sao?". Sau bài này bạn trả lời bằng ba thứ: gom lô và nén ở producer, số partition là trần song song, và lag là tín hiệu quá tải.
-
 **Thắng lợi của bài này:** bạn tự đo được thông lượng của producer với ba cấu hình trên cụm 3 broker, đọc được lag của một group, và giải thích được vì sao hạ `acks` không làm consumer thấy dữ liệu sớm hơn.
 
 ## 1. Bốn khái niệm

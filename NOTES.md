@@ -27,6 +27,8 @@ Bỏ: Share Groups, Connect, Streams, bảo mật, vận hành cụm.
 Code usecase oái oăm: labs/05-scenarios (chạy được từng profile), sổ tay: reference/0003-tricky-scenarios.html.
 
 ## Quy ước
+- 2026-12-17 (người học yêu cầu): lesson KHÔNG có khối "Liên quan tới mission" (đã bỏ khỏi mọi bài). Mở bài chỉ cần lede + "Thắng lợi của bài này". Mỗi mục kiến thức có tiêu đề theo nội dung (vấn đề, cơ chế, giới hạn...), không gom dưới "Kiến thức tối thiểu".
+- Sơ đồ mermaid: chỉ dùng cú pháp đã chạy được trong khoá (nút, cạnh có nhãn, subgraph chứa nút, classDef). Tránh nối cạnh tới subgraph kèm `direction` bên trong (hình eager/cooperative Bài 5b dùng kiểu này và bị Syntax error, 2026-12-17; nghi là nguyên nhân, chưa kiểm chứng); không dùng `#` hay `;` trong chữ của sơ đồ.
 - GLOSSARY.md chưa tạo: chỉ thêm thuật ngữ khi người học dùng đúng (quiz/bài tập). Bảng tóm tắt bài 1-2 nằm ở reference/0001-core-concepts.html.
 - Sau khi sửa lessons/, reference/, summaries/ hoặc portal/intro.md: chạy `python scripts/html2md.py` rồi `node scripts/build_portal.mjs` (portal đọc từ .md; quiz lấy từ .html). Bài mới: thêm vào PARTS trong scripts/course-parts.mjs; GitHub Pages (https://hainguyen85.github.io/kafka-study/) là portal đóng gói một file, workflow .github/workflows/pages.yml tự build khi push main (`build_portal_artifact.mjs --pages`); mô phỏng mới: thêm vào SIMS.
 

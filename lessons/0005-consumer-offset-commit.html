@@ -13,9 +13,6 @@
 <h1>Bài 5: Consumer, offset, commit, rebalance</h1>
 <p class="lede">Producer hoàn hảo vẫn có thể bị consumer làm mất message. Commit là lời hứa "tôi đã xử lý tới đây", và lời hứa đó có thể được đưa ra sớm hơn sự thật.</p>
 
-<div class="mission"><b>Liên quan tới mission</b>
-"Không mất" là một chuỗi: producer ghi bền (Bài 4), broker giữ, consumer xử lý rồi mới ghi nhận. Bài này lo mắt xích cuối. Câu bạn sẽ gặp: "service này restart thì có mất hoặc xử lý lại message không?". Bạn trả lời được bằng chế độ commit và vị trí của lệnh commit trong code.</div>
-
 <p class="win"><b>Thắng lợi của bài này:</b> với một consumer cho trước, bạn chỉ ra được khi nào commit xảy ra, "crash ở đây thì mất hay trùng", và chọn cấu hình Spring Kafka đảm bảo at-least-once. Bạn cũng gỡ rối được một group bị rebalance liên tục bằng CLI.</p>
 
 <h2>1. Bốn khái niệm</h2>

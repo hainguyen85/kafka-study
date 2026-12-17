@@ -6,8 +6,6 @@
 
 Bài 4 lo phía ghi, Bài 5 lo phía đọc. Ngữ nghĩa giao hàng là kết quả của cả hai cộng lại, và là câu đầu tiên cần chốt khi thiết kế một luồng sự kiện.
 
-> **Liên quan tới mission** Trong họp thiết kế, "luồng này at-least-once hay exactly-once?" là câu hỏi mở đầu. Trả lời sai thì cả thiết kế sai: hứa exactly-once cho một luồng ghi DB là hứa điều Kafka không làm được. Sau bài này bạn chọn đúng ngữ nghĩa cho từng loại dữ liệu và viết được cấu hình Spring Boot tương ứng.
-
 **Thắng lợi của bài này:** với một luồng dữ liệu bất kỳ, bạn chọn ngữ nghĩa giao hàng, chỉ ra producer và consumer phải cấu hình gì để đạt nó, và chỉ ra chỗ ngữ nghĩa đó có thể bị phá.
 
 ## 1. Ba ngữ nghĩa giao hàng

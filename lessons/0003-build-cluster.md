@@ -6,8 +6,6 @@
 
 Đọc về leader và replica thì dễ quên. Dựng cụm, kill một broker và tận mắt thấy leader, ISR đổi thì nhớ lâu.
 
-> **Liên quan tới mission** Mục tiêu của bạn là "chém" được về Kafka sau onboarding. Câu như "broker chết thì chuyện gì xảy ra?" gần như chắc chắn xuất hiện trong buổi họp. Sau bài này bạn trả lời được bằng thứ bạn đã thấy tận mắt, không phải bằng sách.
-
 **Thắng lợi của bài này:** bạn có cụm 3 broker chạy trên máy, tạo được topic có RF=3, đọc được `--describe`, và giải thích được vì sao kill 1 broker thì cụm vẫn chạy còn kill 2 thì không.
 
 ## 1. Bốn khái niệm của một cụm

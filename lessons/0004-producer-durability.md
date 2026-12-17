@@ -6,8 +6,6 @@
 
 "Đã báo thành công" không có nghĩa là "không mất". Bài này tách yêu cầu *không mất message* ở phía ghi thành bốn núm vặn: `acks`, `min.insync.replicas`, retry/timeout, idempotence.
 
-> **Liên quan tới mission** Câu hỏi bạn sẽ nghe nhiều nhất trong buổi họp thiết kế: "topic này cấu hình thế nào để không mất?". Sau bài này bạn trả lời được bằng bốn giá trị cụ thể, nói được từng giá trị đổi lấy gì, và biết chỗ nào Spring Kafka có thể làm bạn mất message mà không báo lỗi.
-
 **Thắng lợi của bài này:** với một cấu hình producer + topic bất kỳ, bạn dự đoán đúng "kill leader lúc này thì message nào mất" (bằng mô phỏng ở mục 2), và có sẵn lab chạy trên cụm 3 broker để kiểm chứng (mục 4).
 
 ## 1. Bốn núm vặn của "không mất"

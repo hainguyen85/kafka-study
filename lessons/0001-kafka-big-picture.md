@@ -6,8 +6,6 @@
 
 Bức tranh toàn cảnh trước, từng bộ phận sau.
 
-> **Liên quan tới mission** Mục tiêu của bạn là hiểu *cách cấu hình Kafka để giải quyết từng loại vấn đề*, rồi áp vào bất kỳ lĩnh vực nào (kể cả ngân hàng sau này). Các bài dùng usecase từ nhiều lĩnh vực. Trước khi bàn key, acks hay rebalance, bạn cần một bản đồ trong đầu: Kafka giải quyết vấn đề gì, gồm những thành phần nào, và một event đi qua nó ra sao. Mọi bài sau sẽ treo vào bản đồ này.
-
 **Thắng lợi của bài này:** sau ~15 phút bạn kể lại được, không nhìn tài liệu, hành trình của một event đơn hàng từ service gửi tới các service nhận, gọi đúng tên 5 thành phần, và giải thích Kafka khác "gọi API trực tiếp" ở đâu.
 
 ## Kafka là gì? (định nghĩa ngắn, trước khi vào bài)

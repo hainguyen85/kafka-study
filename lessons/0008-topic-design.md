@@ -6,8 +6,6 @@
 
 Topic được thiết kế trước khi viết code, và có bảy quyết định không sửa lại được dễ dàng. Bài 4-7 là cấu hình để chữa. Bài này là cấu hình để khỏi phải chữa: những gì phải chốt trong tài liệu thiết kế topic.
 
-> **Liên quan tới mission** Ở nơi mới, bạn thiết kế topic; khi go-live, một team riêng tạo và cấu hình topic trên production theo tài liệu thiết kế của bạn. Tài liệu thiếu hay mơ hồ thì topic được tạo theo mặc định, và mặc định thường không hợp với yêu cầu "không mất". Bài kiểm tra cuối (Bài 9) đòi bạn đưa ra các quyết định này trong 30 phút cho một bài toán lạ.
-
 **Thắng lợi của bài này:** với một bài toán, bạn điền được "thẻ thiết kế topic" (key, số partition, RF/minISR, retention hay compaction, kích thước message, tên, schema) kèm lý do và đánh đổi, biết quyết định nào gần như không đổi lại được, và viết được tài liệu thiết kế đủ để team khác tạo topic mà không phải hỏi lại.
 
 ## 1. Bảy quyết định khi thiết kế topic

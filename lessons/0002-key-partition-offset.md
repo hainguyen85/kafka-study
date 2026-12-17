@@ -6,8 +6,6 @@
 
 Key, partition và offset: ba thứ quyết định thứ tự và vị trí của mọi message. Đây là phóng to vào một chi tiết của [bức tranh ở Bài 1](0001-kafka-big-picture.md).
 
-> **Liên quan tới mission** Phần lớn lỗi "lạ" khi dùng Kafka (dữ liệu lộn thứ tự, một partition quá tải) đến từ việc chọn key. Hiểu cơ chế key → partition → offset giúp bạn lường trước lỗi ở bất kỳ lĩnh vực nào: gọi xe, thương mại điện tử, thanh toán, chứng khoán.
-
 **Thắng lợi của bài này:** sau ~20 phút bạn nói được "message của một tài xế (hay một tài khoản chứng khoán) nằm ở partition nào, thứ tự được đảm bảo tới đâu, và vì sao đổi số partition là chuyện nguy hiểm", rồi chọn đúng key cho một consumer cụ thể.
 
 ## 1. Ba khái niệm

@@ -6,8 +6,6 @@
 
 Bài 4 lo "không mất". Cái giá của không mất là gửi lại; bài này lo để gửi lại không sinh bản trùng, và chỉ ra chỗ nó không lo được.
 
-> **Liên quan tới mission** Khi bạn nói "producer bật idempotence rồi", người nghe hay hiểu thành "không bao giờ trùng". Sai. Sau bài này bạn nói được chính xác nó chặn trùng ở đâu, không chặn ở đâu, và cấu hình thế nào để không ai vô tình tắt nó.
-
 **Thắng lợi của bài này:** bạn giải thích được cơ chế producer ID + sequence number, dự đoán đúng kết quả của 4 tình huống gửi lại (mô phỏng ở mục 6), và viết được cấu hình Spring Kafka tường minh khiến cấu hình sai lộ ra ngay lúc khởi động.
 
 ## 1. Vấn đề: gửi lại sinh bản trùng

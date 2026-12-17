@@ -13,9 +13,6 @@
 <h1>Bài 7: Idempotent consumer, outbox, transaction</h1>
 <p class="lede">Không mất nghĩa là có thể trùng. Bài 4-6 đẩy bạn về phía "ít nhất một lần"; bài này lo nửa còn lại: tác dụng phụ chỉ xảy ra một lần dù message được giao nhiều lần.</p>
 
-<div class="mission"><b>Liên quan tới mission</b>
-"Không mất" + at-least-once = có trùng. Ai đó trong họp sẽ hỏi: "vậy có bị trừ tiền hai lần không?". Bạn cần ba câu trả lời có tên: idempotent consumer, outbox, transaction; và biết phạm vi của "exactly-once" để không hứa quá.</div>
-
 <p class="win"><b>Thắng lợi của bài này:</b> bạn thiết kế được consumer chống trùng đúng chỗ (cùng transaction DB với tác dụng phụ), giải thích vì sao "dedup trong RAM" vẫn sai, và nói được exactly-once của Kafka phủ tới đâu và dừng ở đâu.</p>
 
 <h2>1. Ba công cụ</h2>

@@ -6,8 +6,6 @@
 
 Rebalance là lúc group chia lại partition. Mỗi lần deploy, scale hay một consumer chết, group phải chia lại partition. Đó là lúc message đứng yên và message bị xử lý lại.
 
-> **Liên quan tới mission** "Sao mỗi lần deploy lag tăng vọt?", "sao có message bị xử lý hai lần dù code không lỗi?". Hai câu này thường có chung một câu trả lời: rebalance. Sau bài này bạn nói được nó xảy ra khi nào, cả group dừng hay chỉ một phần dừng, và cấu hình nào giảm nó.
-
 **Thắng lợi của bài này:** bạn kể được 5 nguyên nhân gây rebalance, dự đoán partition nào dừng ở eager và ở cooperative, và chọn được cấu hình (cooperative, static membership, giao thức consumer, commit khi bị thu hồi) cho một service deploy thường xuyên.
 
 ## 1. Bốn câu hỏi về rebalance
@@ -183,18 +181,12 @@ Tôi đã đếm số lần rebalance trong log s7
 ```mermaid
 flowchart TB
 S["Trước: C1 giữ P0, P1, P2. C2 giữ P3, P4, P5<br/>C3 vào group: rebalance"]
-subgraph EG["Eager (RangeAssignor, đang là mặc định)"]
-direction TB
-E1["C1, C2 trả hết P0 đến P5"] --> E2["Không partition nào được đọc<br/>cả group dừng"]
+S -->|"Eager: RangeAssignor, đang là mặc định"| E1["C1, C2 trả hết P0 đến P5"]
+E1 --> E2["Không partition nào được đọc<br/>cả group dừng"]
 E2 --> E3["Chia lại: C1 giữ P0, P1. C2 giữ P3, P4. C3 nhận P2, P5"]
-end
-subgraph CO["Cooperative (CooperativeStickyAssignor ở mọi consumer)"]
-direction TB
-K1["Chỉ thu hồi P2, P5, là các partition chuyển chủ"] --> K2["P0, P1, P3, P4 vẫn đọc tiếp"]
+S -->|"Cooperative: CooperativeStickyAssignor ở mọi consumer"| K1["Chỉ thu hồi P2, P5, là các partition chuyển chủ"]
+K1 --> K2["P0, P1, P3, P4 vẫn đọc tiếp"]
 K2 --> K3["C3 nhận P2, P5"]
-end
-S --> EG
-S --> CO
 class E2 bad
 class K2 ok
 classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
