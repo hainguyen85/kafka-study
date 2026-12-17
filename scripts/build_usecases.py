@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Thứ tự giống portal (scripts/build_portal.mjs, PARTS)
+# Thứ tự giống portal (scripts/course-parts.mjs, PARTS)
 ORDER = ['0001-kafka-big-picture', '0002-key-partition-offset', '0003-build-cluster',
          '0004-producer-durability', '0010-idempotent-producer',
          '0005-consumer-offset-commit', '0011-rebalance', '0012-delivery-semantics',

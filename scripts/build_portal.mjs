@@ -10,20 +10,14 @@
 // của bài, vì .md chỉ có bản tĩnh; chỗ đặt quiz đánh dấu bằng <!-- quiz:id --> ... <!-- /quiz --> (do html2md sinh).
 import fs from 'node:fs';
 import path from 'node:path';
+import { PARTS } from './course-parts.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 // ---------- cấu trúc khoá học ----------
-const PARTS = [
-  { title: 'Phần 1 · Nền tảng', lessons: ['0001-kafka-big-picture', '0002-key-partition-offset', '0003-build-cluster'] },
-  { title: 'Phần 2 · Producer', lessons: ['0004-producer-durability', '0010-idempotent-producer'] },
-  { title: 'Phần 3 · Consumer và xử lý lỗi', lessons: ['0005-consumer-offset-commit', '0011-rebalance', '0012-delivery-semantics', '0006-error-handling-dlt', '0007-idempotent-consumer-transactions'] },
-  { title: 'Phần 4 · Thiết kế và kiểm tra cuối', lessons: ['0008-topic-design', '0014-throughput-latency', '0015-replay-retention', '0016-schema-evolution', '0009-final-design-test'] },
-  { title: 'Phần 5 · Tổng kết', lessons: ['0013-core-80-20'] },
-  { title: 'Phần 6 · Bài toán thiết kế', lessons: ['0017-notification-hub'] },
-];
+// Phần học và thứ tự bài ở scripts/course-parts.mjs (dùng chung với build_pages.mjs).
 
 // Mô phỏng: tập trung một nhóm. `lessons` = bài dùng mô phỏng này (để bài hiện lối tắt).
 const SIMS = [

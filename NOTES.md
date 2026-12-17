@@ -28,7 +28,7 @@ Code usecase oái oăm: labs/05-scenarios (chạy được từng profile), sổ
 
 ## Quy ước
 - GLOSSARY.md chưa tạo: chỉ thêm thuật ngữ khi người học dùng đúng (quiz/bài tập). Bảng tóm tắt bài 1-2 nằm ở reference/0001-core-concepts.html.
-- Sau khi sửa lessons/, reference/, summaries/ hoặc portal/intro.md: chạy `python scripts/html2md.py` rồi `node scripts/build_portal.mjs` (portal đọc từ .md; quiz lấy từ .html). Bài mới: thêm vào PARTS trong build_portal.mjs; mô phỏng mới: thêm vào SIMS.
+- Sau khi sửa lessons/, reference/, summaries/ hoặc portal/intro.md: chạy `python scripts/html2md.py` rồi `node scripts/build_portal.mjs` (portal đọc từ .md; quiz lấy từ .html). Bài mới: thêm vào PARTS trong scripts/course-parts.mjs (portal và mục lục GitHub Pages cùng dùng); mô phỏng mới: thêm vào SIMS.
 
 ## Quy trình theo AGENTS.md (ghi sau lần review 2026-11-10)
 - Đổi mission: hỏi theo vòng kiểu `grilling` (đánh số, kèm đề xuất), chỉ sửa MISSION.md sau khi người học xác nhận.

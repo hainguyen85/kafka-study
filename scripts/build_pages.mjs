@@ -3,10 +3,12 @@
 // Chạy (từ thư mục gốc):   node scripts/build_pages.mjs   → ra thư mục _site/
 // Workflow .github/workflows/pages.yml chạy script này rồi deploy _site/.
 //
-// Site gồm: lessons/, reference/, assets/, summaries/, research/, README.md của labs, và index.html (mục lục sinh tự động).
+// Site gồm: lessons/, reference/, assets/, summaries/, research/, README.md của labs, và index.html (mục lục sinh tự động,
+// bài xếp theo phần học như portal: scripts/course-parts.mjs; bài chưa có trong PARTS vào nhóm "Khác").
 // Link "Kafka" (../README.md) trong bài được đổi về trang mục lục; đoạn văn có link sang portal bị bỏ.
 import fs from 'node:fs';
 import path from 'node:path';
+import { PARTS } from './course-parts.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const OUT = path.join(ROOT, '_site');
@@ -46,6 +48,13 @@ function pages(dir) {
 const lessons = pages('lessons');
 const refs = pages('reference');
 const li = (x) => `  <li><a href="${x.href}">${esc(x.title)}</a></li>`;
+const group = (title, items) => items.length ? `<h2>${esc(title)}</h2>\n<ul>\n${items.map(li).join('\n')}\n</ul>` : '';
+
+const byStem = new Map(lessons.map((x) => [path.basename(x.href, '.html'), x]));
+const groups = PARTS.map((p) => group(p.title, p.lessons.filter((s) => byStem.has(s)).map((s) => byStem.get(s))));
+const listed = new Set(PARTS.flatMap((p) => p.lessons));
+groups.push(group('Khác', lessons.filter((x) => !listed.has(path.basename(x.href, '.html')))));
+groups.push(group('Bảng tra', refs));
 
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
 <html lang="vi">
@@ -58,14 +67,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html>
 <body>
 <main>
 <h1>Kafka: bài học</h1>
-<h2>Bài học</h2>
-<ul>
-${lessons.map(li).join('\n')}
-</ul>
-<h2>Bảng tra</h2>
-<ul>
-${refs.map(li).join('\n')}
-</ul>
+${groups.filter(Boolean).join('\n')}
 </main>
 </body>
 </html>
