@@ -198,6 +198,22 @@ Tôi đã đọc được schema id trong byte
 - FORWARD: nâng producer trước. FULL: producer và consumer nâng độc lập. Protobuf: docs khuyên `BACKWARD_TRANSITIVE` "as adding new message types is not forward compatible".
 - Đặt compatibility theo subject: `PUT /config/{subject}` với `{"compatibility":"BACKWARD_TRANSITIVE"}` (đã chạy thử trên cụm lab).
 
+```mermaid
+flowchart LR
+BW["BACKWARD (mặc định)<br/>consumer schema mới đọc được dữ liệu cũ"] --> BW2["Nâng consumer trước, producer sau<br/>rewind consumer về đầu topic được"]
+FW["FORWARD<br/>consumer schema cũ đọc được dữ liệu mới"] --> FW2["Nâng producer trước<br/>không chắc đọc lại được message cũ"]
+FL["FULL<br/>bảo đảm cả hai chiều"] --> FL2["Producer và consumer nâng độc lập"]
+T["Hậu tố _TRANSITIVE"] --> T2["Kiểm với mọi version trước,<br/>không chỉ version liền trước:<br/>cần khi đọc lại toàn bộ lịch sử"]
+class BW2,FL2 ok
+class FW2 warn
+class T2 ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: mỗi mode bảo đảm một chiều đọc, và chiều đó quyết định bên nào phải nâng cấp trước; _TRANSITIVE mở rộng phép kiểm ra mọi version trước.*
+
 ### AWS Glue Schema Registry
 
 - Hỗ trợ Avro, JSON Schema, Protobuf; registry là "a logical container of schemas"; compatibility gắn theo schema, không có khái niệm subject; giới hạn 10000 schema version mỗi region. [[Glue Schema Registry]](https://docs.aws.amazon.com/glue/latest/dg/schema-registry.html)

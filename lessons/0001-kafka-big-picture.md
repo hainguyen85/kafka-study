@@ -34,6 +34,26 @@ Tài liệu chính thức mô tả đúng ý này: "producers and consumers are 
 2. **Consumer tự kéo (pull), không bị đẩy.** "A pull-based system has the nicer property that the consumer simply falls behind and catches up when it can." [[Kafka design: push vs pull]](https://kafka.apache.org/44/design/design/) Service nhận chậm không làm sập ai.
 3. **Mỗi bên đọc theo tốc độ và vị trí của riêng mình.** Vị trí đó chỉ là một con số (offset), bài 2 sẽ đi sâu.
 
+```mermaid
+flowchart LR
+subgraph LOG["Một partition của topic orders"]
+direction LR
+O0["offset 0<br/>đơn 1"] --- O1["offset 1<br/>đơn 2"] --- O2["offset 2<br/>đơn 3"] --- O3["offset 3<br/>đơn 4"] --- NEW["offset 4<br/>đơn 5 (mới)"]
+end
+P["Order (producer)"] -->|"chỉ ghi thêm vào cuối"| NEW
+I["Group Inventory (chậm)<br/>đang đọc offset 1"] -.->|"kéo"| O1
+N["Group Notification<br/>đang đọc offset 4"] -.->|"kéo"| NEW
+A["Group mới Analytics"] -.->|"mặc định latest: chỉ đọc đơn ghi sau khi nó vào"| NEW
+A -.->|"cấu hình earliest: đọc lại từ đầu"| O0
+class NEW ok
+class I warn
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Log chỉ ghi thêm vào cuối: đơn đã đọc không bị xoá, mỗi group tự kéo và giữ vị trí (offset) riêng; group mới bắt đầu từ cuối trừ khi cấu hình đọc từ đầu.*
+
 ## 3. Năm thành phần trong bức tranh
 
 ![Kiến trúc tổng thể: producer, cluster 3 broker, 2 consumer group, controller](img/0001-kafka-big-picture-fig2.svg)
@@ -78,6 +98,28 @@ Bạn chưa cần nhớ chi tiết từng ô: bảng này là "khung treo". Các
 4. Group **Notification** và group **Inventory** mỗi nhóm **tự kéo** event, mỗi nhóm nhận đủ mọi event, theo tốc độ của mình.
 5. Event vẫn nằm đó sau khi đọc, cho tới hết thời gian retention. Thêm group **Analytics** vào sau cũng đọc được.
 6. Nếu một broker chết, các server còn lại tiếp quản ("if any of its servers fails, the other servers will take over their work"). [[intro]](https://kafka.apache.org/intro)
+
+```mermaid
+sequenceDiagram
+participant O as Order (producer)
+participant L as Leader của partition
+participant F as Follower (bản sao)
+participant N as Group Notification
+participant I as Group Inventory
+O->>L: OrderPlaced
+F->>L: kéo để chép lại
+L-->>F: OrderPlaced
+Note over L,F: mọi bản sao trong ISR đã nhận: committed
+L-->>O: đã ghi
+Note over O: làm việc tiếp, không chờ ai đọc
+N->>L: tự kéo
+L-->>N: OrderPlaced
+I->>L: tự kéo, lúc khác, theo tốc độ riêng
+L-->>I: OrderPlaced
+Note over L: event vẫn còn tới hết retention, group Analytics thêm sau cũng đọc được
+```
+
+*Sequence: Order ghi một lần rồi đi tiếp; mỗi group tự kéo event khi sẵn sàng, và event không biến mất sau khi đọc.*
 
 ### Sáu điều cần nhớ
 

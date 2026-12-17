@@ -209,6 +209,24 @@ docker start kafka-2 kafka-3</code></pre>
 <li><b>Mỗi partition có một leader và các follower.</b> Producer chỉ ghi vào leader; follower chép lại từ leader. Một ghi được coi là committed khi mọi replica trong ISR đã nhận; chỉ thành viên của ISR mới được bầu làm leader. <a href="https://kafka.apache.org/44/design/design/">[Design: replication]</a></li>
 <li><b>ISR (in-sync replicas) co giãn theo thời gian, không tức thì.</b> ISR là tập replica đang bám kịp leader. Follower bị loại khỏi ISR khi tụt lại quá <code>replica.lag.time.max.ms</code> (mặc định 30000, tức 30 giây), chứ không bị loại ngay khi nó chết. Nên ngay sau khi kill một broker, <code>--describe</code> có thể vẫn hiện ISR đủ 3; khoảng 30 giây sau mới co còn 2. Khi broker sống lại và bám kịp, nó vào lại ISR. <a href="https://kafka.apache.org/44/configuration/broker-configs/">[Broker configs]</a></li>
 </ul>
+<figure class="diagram">
+<script type="text/mermaid">
+sequenceDiagram
+participant L as Leader (broker 1)
+participant F2 as Follower broker 2
+participant F3 as Follower broker 3
+Note over L,F3: ISR = {1, 2, 3}
+F2->>L: kéo để chép lại, bám kịp
+F3->>L: kéo để chép lại, bám kịp
+Note over F3: broker 3 bị kill, ngừng kéo
+Note over L: t = 0 đến 30 s: --describe vẫn có thể hiện ISR = {1, 2, 3}
+Note over L: tụt quá replica.lag.time.max.ms (30 s): ISR = {1, 2}
+Note over F3: broker 3 sống lại
+F3->>L: kéo phần còn thiếu
+Note over L,F3: bám kịp: ISR = {1, 2, 3}
+</script>
+<figcaption>Sequence: follower không bị loại khỏi ISR ngay khi chết mà sau khi tụt quá replica.lag.time.max.ms; sống lại và bám kịp thì vào lại ISR.</figcaption>
+</figure>
 
 <h3>Cấu hình topic</h3>
 <ul class="tight">

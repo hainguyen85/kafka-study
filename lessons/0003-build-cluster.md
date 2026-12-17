@@ -239,6 +239,24 @@ Tôi đã thử kill hai broker và ghi lại kết quả
 - **Mỗi partition có một leader và các follower.** Producer chỉ ghi vào leader; follower chép lại từ leader. Một ghi được coi là committed khi mọi replica trong ISR đã nhận; chỉ thành viên của ISR mới được bầu làm leader. [[Design: replication]](https://kafka.apache.org/44/design/design/)
 - **ISR (in-sync replicas) co giãn theo thời gian, không tức thì.** ISR là tập replica đang bám kịp leader. Follower bị loại khỏi ISR khi tụt lại quá `replica.lag.time.max.ms` (mặc định 30000, tức 30 giây), chứ không bị loại ngay khi nó chết. Nên ngay sau khi kill một broker, `--describe` có thể vẫn hiện ISR đủ 3; khoảng 30 giây sau mới co còn 2. Khi broker sống lại và bám kịp, nó vào lại ISR. [[Broker configs]](https://kafka.apache.org/44/configuration/broker-configs/)
 
+```mermaid
+sequenceDiagram
+participant L as Leader (broker 1)
+participant F2 as Follower broker 2
+participant F3 as Follower broker 3
+Note over L,F3: ISR = {1, 2, 3}
+F2->>L: kéo để chép lại, bám kịp
+F3->>L: kéo để chép lại, bám kịp
+Note over F3: broker 3 bị kill, ngừng kéo
+Note over L: t = 0 đến 30 s: --describe vẫn có thể hiện ISR = {1, 2, 3}
+Note over L: tụt quá replica.lag.time.max.ms (30 s): ISR = {1, 2}
+Note over F3: broker 3 sống lại
+F3->>L: kéo phần còn thiếu
+Note over L,F3: bám kịp: ISR = {1, 2, 3}
+```
+
+*Sequence: follower không bị loại khỏi ISR ngay khi chết mà sau khi tụt quá replica.lag.time.max.ms; sống lại và bám kịp thì vào lại ISR.*
+
 ### Cấu hình topic
 
 - **Giá trị mặc định phía broker rất "mỏng":** `num.partitions=1`, `default.replication.factor=1`, `min.insync.replicas=1` và `auto.create.topics.enable=true`. Vì bạn là người tạo topic, bạn phải tự đặt những giá trị này. [[Broker configs]](https://kafka.apache.org/44/configuration/broker-configs/) [[Topic configs]](https://kafka.apache.org/44/configuration/topic-configs/)

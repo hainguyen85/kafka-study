@@ -180,6 +180,30 @@ Tôi đã đếm số lần rebalance trong log s7
    - **Cooperative:** chỉ thu hồi các partition thật sự chuyển chủ; partition giữ nguyên chủ thì đọc tiếp. Phải đặt `CooperativeStickyAssignor` cho *mọi* consumer trong group.
    - **Mặc định:** `partition.assignment.strategy` = `[RangeAssignor, CooperativeStickyAssignor]`, nghĩa là vẫn dùng `RangeAssignor` (eager). Docs hướng dẫn chuyển sang cooperative bằng một lần rolling restart sau khi bỏ `RangeAssignor` khỏi danh sách.
 
+```mermaid
+flowchart TB
+S["Trước: C1 giữ P0, P1, P2. C2 giữ P3, P4, P5<br/>C3 vào group: rebalance"]
+subgraph EG["Eager (RangeAssignor, đang là mặc định)"]
+direction TB
+E1["C1, C2 trả hết P0 đến P5"] --> E2["Không partition nào được đọc<br/>cả group dừng"]
+E2 --> E3["Chia lại: C1 giữ P0, P1. C2 giữ P3, P4. C3 nhận P2, P5"]
+end
+subgraph CO["Cooperative (CooperativeStickyAssignor ở mọi consumer)"]
+direction TB
+K1["Chỉ thu hồi P2, P5, là các partition chuyển chủ"] --> K2["P0, P1, P3, P4 vẫn đọc tiếp"]
+K2 --> K3["C3 nhận P2, P5"]
+end
+S --> EG
+S --> CO
+class E2 bad
+class K2 ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: cùng một lần C3 vào group. Eager thu hồi mọi partition nên cả group dừng. Cooperative chỉ thu hồi partition thật sự chuyển chủ. Cách chia cụ thể trong hình chỉ để minh hoạ.*
+
 ### Rebalance và trùng message
 
 - **Rebalance và trùng message.** Partition chuyển sang consumer khác thì consumer mới đọc từ *offset đã commit*; record đã xử lý mà chưa commit sẽ bị xử lý lại. Docs khuyên commit trong `onPartitionsRevoked` "to prevent duplicate data". Nếu consumer đã bị loại vì hết session timeout thì `onPartitionsLost` được gọi và lúc đó thường không commit được nữa, vì partition có thể đã thuộc consumer khác. Consumer bị đá vì quá `max.poll.interval.ms` mà vẫn commit thì nhận `CommitFailedException`: chỉ member còn trong group mới được commit. [[ConsumerRebalanceListener]](https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/ConsumerRebalanceListener.html) [[KafkaConsumer javadoc]](https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)

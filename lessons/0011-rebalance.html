@@ -174,6 +174,30 @@ spring:
   </ul>
   <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/ConsumerRebalanceListener.html">[ConsumerRebalanceListener]</a> <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/CooperativeStickyAssignor.html">[CooperativeStickyAssignor]</a> <a href="https://kafka.apache.org/44/configuration/consumer-configs/">[Consumer configs]</a></li>
 </ul>
+<figure class="diagram">
+<script type="text/mermaid">
+flowchart TB
+S["Trước: C1 giữ P0, P1, P2. C2 giữ P3, P4, P5<br/>C3 vào group: rebalance"]
+subgraph EG["Eager (RangeAssignor, đang là mặc định)"]
+direction TB
+E1["C1, C2 trả hết P0 đến P5"] --> E2["Không partition nào được đọc<br/>cả group dừng"]
+E2 --> E3["Chia lại: C1 giữ P0, P1. C2 giữ P3, P4. C3 nhận P2, P5"]
+end
+subgraph CO["Cooperative (CooperativeStickyAssignor ở mọi consumer)"]
+direction TB
+K1["Chỉ thu hồi P2, P5, là các partition chuyển chủ"] --> K2["P0, P1, P3, P4 vẫn đọc tiếp"]
+K2 --> K3["C3 nhận P2, P5"]
+end
+S --> EG
+S --> CO
+class E2 bad
+class K2 ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+</script>
+<figcaption>Flow: cùng một lần C3 vào group. Eager thu hồi mọi partition nên cả group dừng. Cooperative chỉ thu hồi partition thật sự chuyển chủ. Cách chia cụ thể trong hình chỉ để minh hoạ.</figcaption>
+</figure>
 
 <h3>Rebalance và trùng message</h3>
 <ul class="tight">

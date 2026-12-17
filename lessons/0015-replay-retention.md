@@ -165,10 +165,57 @@ Có sau khi bật Schema Registry ở Bài 8d: `PartitionCount: 1 ... Configs: m
 - Consumer đứng ở offset đã bị xoá thì nhận `OutOfRangeException` và "can either reset itself or fail", theo `auto.offset.reset` (`earliest`, `latest`, `by_duration:<ISO8601>`, `none`). Với ngân hàng, `latest` ở đây là bỏ qua âm thầm phần chưa đọc. [[Consumer configs]](https://kafka.apache.org/44/configuration/consumer-configs/)
 - `message.timestamp.before.max.ms` mặc định `Long.MAX`, nên broker không chặn timestamp cũ: nạp lại dữ liệu lịch sử với `CreateTime` gốc có thể bị xoá ngay khi segment đóng.
 
+```mermaid
+flowchart LR
+subgraph LOG["Partition, retention.ms = 7 ngày"]
+direction LR
+S1["Segment 1: offset 0 đến 99<br/>timestamp lớn nhất: 9 ngày trước"]
+S2["Segment 2: offset 100 đến 199<br/>timestamp lớn nhất: 6 ngày trước<br/>(có record 8 ngày tuổi bên trong)"]
+S3["Segment đang ghi: offset 200 trở đi<br/>chưa đóng, chưa bị xoá"]
+S1 --- S2 --- S3
+end
+S1 -->|"cả segment quá 7 ngày"| X["Xoá cả file segment 1"]
+S2 -.->|"cả segment còn trong hạn"| K["Giữ cả segment 2,<br/>kể cả record 8 ngày tuổi"]
+C["Consumer đang đứng ở offset 50<br/>(nằm trong segment đã xoá)"] --> O{"OutOfRangeException<br/>auto.offset.reset"}
+O -->|"earliest"| E["Đọc tiếp từ offset 100"]
+O -->|"latest"| L["Nhảy tới cuối: bỏ qua 100 trở đi, âm thầm"]
+O -->|"none"| N["Báo lỗi, ứng dụng tự quyết"]
+class X,L bad
+class K warn
+class E,N ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: retention xoá cả segment theo timestamp lớn nhất của segment, nên record có thể sống lâu hơn hạn; consumer đứng ở offset đã bị xoá thì auto.offset.reset quyết định đọc tiếp từ đâu. Số liệu trong hình chỉ để minh hoạ.*
+
 ### Compaction
 
 - Bốn bảo đảm của docs: consumer theo kịp thấy mọi message; "Compaction will never re-order messages, just remove some"; "The offset for a message never changes"; đọc từ đầu thấy "at least the final state of all records". Đọc từ offset đã bị compact thì nhận message kế tiếp còn lại. [[Design: Log Compaction]](https://kafka.apache.org/44/design/design/)
 - Thời hạn compaction "is not a hard guarantee"; mặc định `min.compaction.lag.ms`=0, `max.compaction.lag.ms`=Long.MAX, `min.cleanable.dirty.ratio`=0.5.
+
+```mermaid
+flowchart TB
+subgraph BEFORE["Trước compaction"]
+direction LR
+B0["0: A = 1"] --- B1["1: B = 1"] --- B2["2: A = 2"] --- B3["3: C = 1"] --- B4["4: B = null<br/>(tombstone)"] --- B5["5: A = 3"] --- B6["6: C = 2"]
+end
+subgraph AFTER["Sau compaction: mỗi key giữ giá trị cuối, offset không đổi"]
+direction LR
+A4["4: B = null<br/>(tombstone, sống thêm delete.retention.ms)"] --- A5["5: A = 3"] --- A6["6: C = 2"]
+end
+BEFORE --> AFTER
+AFTER --> R["Đọc từ offset 2 (đã bị compact):<br/>nhận message kế tiếp còn lại là offset 4"]
+class B0,B1,B2,B3 bad
+class A5,A6 ok
+class A4 warn
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: compaction bỏ các giá trị cũ của từng key nhưng không đổi thứ tự hay offset, nên log có khoảng trống. Tombstone xoá key B và chỉ sống thêm delete.retention.ms. Hình giả định mọi segment đã đóng (segment đang ghi không bị compact).*
 
 ### Đọc lại
 

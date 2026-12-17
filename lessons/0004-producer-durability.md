@@ -122,6 +122,24 @@ Mong đợi: sau khi ISR co còn 2 < 3, message chờ ack chuyển thành `NotEn
    - Ví dụ: B1 là leader, ISR = {B1}. B2 bị loại khỏi ISR từ trước nên thiếu message #4, #5 (đã ack). B1 chết. `false`: chờ B1. `true`: B2 lên leader, #4 và #5 mất. Thử 3 ở mục 2 diễn đúng kịch bản này.
    - Bẫy thực tế: trên MSK Standard giá trị mặc định là `true` (xem [bảng managed](../reference/0004-managed-kafka-msk-vs-confluent.md)). Với dữ liệu không được mất, đặt `false` ở topic. [[Topic configs]](https://kafka.apache.org/44/configuration/topic-configs/)
 
+```mermaid
+flowchart TB
+S["B1 là leader, ISR = {B1}, có message 1 đến 5 (đều đã ack)<br/>B2 bị loại khỏi ISR từ trước, chỉ có message 1 đến 3"] --> D["B1 chết: không còn replica nào trong ISR"]
+D --> Q{"unclean.leader.election.enable"}
+Q -->|"false (mặc định Apache)"| F1["Chờ B1 quay lại<br/>partition offline: không đọc, không ghi"]
+F1 --> F2["B1 về làm leader, message 1 đến 5 còn đủ<br/>giữ bền, mất sẵn sàng"]
+Q -->|"true (mặc định MSK Standard)"| T1["B2 lên leader ngay, partition chạy lại"]
+T1 --> T2["Message 4, 5 đã ack mất vĩnh viễn<br/>B1 về phải cắt log theo B2<br/>giữ sẵn sàng, mất bền"]
+class F2 ok
+class F1 warn
+class T2 bad
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: khi mọi replica trong ISR đều chết, unclean.leader.election.enable chọn giữa chờ (không mất, partition offline) và cho replica tụt hậu lên leader (chạy tiếp, mất message đã ack).*
+
 ### Trùng sau append; điều kiện của idempotence
 
 - **Biến thể gây trùng: `NotEnoughReplicasAfterAppendException`.** Khác lỗi ở ý trên ở *thời điểm* phát hiện. [[Javadoc]](https://kafka.apache.org/44/javadoc/org/apache/kafka/common/errors/NotEnoughReplicasAfterAppendException.html)

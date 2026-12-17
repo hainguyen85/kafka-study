@@ -179,6 +179,22 @@ Byte <code>00</code> là magic, bốn byte <code>00 00 00 01</code> là schema i
 <li>FORWARD: nâng producer trước. FULL: producer và consumer nâng độc lập. Protobuf: docs khuyên <code>BACKWARD_TRANSITIVE</code> "as adding new message types is not forward compatible".</li>
 <li>Đặt compatibility theo subject: <code>PUT /config/{subject}</code> với <code>{"compatibility":"BACKWARD_TRANSITIVE"}</code> (đã chạy thử trên cụm lab).</li>
 </ul>
+<figure class="diagram">
+<script type="text/mermaid">
+flowchart LR
+BW["BACKWARD (mặc định)<br/>consumer schema mới đọc được dữ liệu cũ"] --> BW2["Nâng consumer trước, producer sau<br/>rewind consumer về đầu topic được"]
+FW["FORWARD<br/>consumer schema cũ đọc được dữ liệu mới"] --> FW2["Nâng producer trước<br/>không chắc đọc lại được message cũ"]
+FL["FULL<br/>bảo đảm cả hai chiều"] --> FL2["Producer và consumer nâng độc lập"]
+T["Hậu tố _TRANSITIVE"] --> T2["Kiểm với mọi version trước,<br/>không chỉ version liền trước:<br/>cần khi đọc lại toàn bộ lịch sử"]
+class BW2,FL2 ok
+class FW2 warn
+class T2 ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+</script>
+<figcaption>Flow: mỗi mode bảo đảm một chiều đọc, và chiều đó quyết định bên nào phải nâng cấp trước; _TRANSITIVE mở rộng phép kiểm ra mọi version trước.</figcaption>
+</figure>
 
 <h3>AWS Glue Schema Registry</h3>
 <ul class="tight">

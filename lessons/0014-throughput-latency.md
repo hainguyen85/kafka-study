@@ -174,6 +174,20 @@ Trong lúc pause, lag tăng là chủ đích chứ không phải sự cố. Mẫ
 - `fetch.min.bytes` (1), `fetch.max.wait.ms` (500), `max.partition.fetch.bytes` (1 MB), `fetch.max.bytes` (50 MB) điều khiển mạng và broker; `max.poll.records` "does not impact the underlying fetching behavior", nó điều khiển vòng xử lý của ứng dụng. [[Consumer configs]](https://kafka.apache.org/44/configuration/consumer-configs/)
 - Xử lý lâu và không đều: javadoc khuyên chuyển xử lý sang thread khác, tắt auto commit, commit sau khi xong, và "pause the partition so that no new records are received from poll until after thread has finished". [[KafkaConsumer javadoc]](https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html)
 
+```mermaid
+flowchart LR
+B["Broker"] -->|"fetch: mạng và broker<br/>fetch.min.bytes (1)<br/>fetch.max.wait.ms (500)<br/>max.partition.fetch.bytes (1 MB)<br/>fetch.max.bytes (50 MB)"| C["Record đã fetch về,<br/>nằm trong consumer chờ poll() lấy ra"]
+C -->|"poll(): vòng xử lý của ứng dụng<br/>max.poll.records"| A["Listener / code xử lý"]
+A -.->|"xử lý lâu: pause partition,<br/>xử lý ở thread khác, commit sau khi xong"| C
+class B warn
+class A ok
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: nhóm fetch.* quyết định consumer kéo bao nhiêu và chờ bao lâu từ broker; max.poll.records chỉ quyết định mỗi lần poll() trả cho ứng dụng bao nhiêu record, không đổi cách fetch.*
+
 ### Lag trên dịch vụ managed
 
 - MSK: `EstimatedMaxTimeLag` ("Time estimate (in seconds) to drain MaxOffsetLag"), `MaxOffsetLag`, `SumOffsetLag`. Bẫy: metric chỉ phát khi group ở trạng thái STABLE hoặc EMPTY, và không phát nếu tên group có dấu `:`, ký tự không phải ASCII, hoặc chưa commit offset nào. [[MSK consumer lag]](https://docs.aws.amazon.com/msk/latest/developerguide/consumer-lag.html)

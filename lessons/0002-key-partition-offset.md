@@ -78,6 +78,30 @@ Khi không có key, producer đổi partition khi đã ghi ít nhất `batch.siz
 - **Dữ liệu cũ không di chuyển:** Kafka "will not attempt to automatically redistribute existing data". Event cũ của một key ở partition cũ, event mới ở partition mới, consumer có thể đọc lẫn thứ tự. [[Basic operations: modifying topics]](https://kafka.apache.org/44/operations/basic-kafka-operations/)
 - **Partition mới với `auto.offset.reset=latest`:** tài liệu consumer cảnh báo có thể mất message âm thầm, vì consumer có thể bắt đầu đọc partition mới từ cuối, bỏ qua những gì đã được ghi vào trước khi nó kịp phát hiện. [[Consumer configs]](https://kafka.apache.org/44/configuration/consumer-configs/)
 
+```mermaid
+flowchart LR
+subgraph B["Trước: 3 partition"]
+direction TB
+P1a["P1: DRV-001 toạ độ 1, 2, 3"]
+end
+subgraph A["Sau khi tăng lên 6 partition"]
+direction TB
+P1b["P1: DRV-001 toạ độ 1, 2, 3<br/>(dữ liệu cũ không di chuyển)"]
+P4["P4: DRV-001 toạ độ 4, 5<br/>(key băm lại ra partition khác)"]
+P5["P5 mới: consumer latest<br/>có thể bỏ qua phần ghi trước khi nó phát hiện"]
+end
+B --> A
+P1b -.->|"consumer của P1 và P4 đọc độc lập"| X["Thứ tự toạ độ của DRV-001<br/>không còn đảm bảo"]
+P4 -.-> X
+class P4 warn
+class X,P5 bad
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: tăng partition làm key băm ra partition khác trong khi dữ liệu cũ nằm yên, nên thứ tự theo key bị gãy; partition mới với latest có thể mất message âm thầm. Partition cụ thể trong hình chỉ để minh hoạ.*
+
 ## 4. Usecase: ba lĩnh vực, cùng một bài học về key
 
 [Xem mọi usecase của khoá học](../reference/0005-usecase-index.md)

@@ -137,6 +137,26 @@ mvn -q spring-boot:run -Dspring-boot.run.profiles=s9        # ~15 giây</code></
 <li><b>Cách docs mô tả cho hệ thống ngoài:</b> lưu offset <em>cùng</em> kết quả trong một giao dịch ở hệ thống đích, và khi khởi động lại thì <code>seek()</code> tới offset đã lưu. <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">[KafkaConsumer javadoc: storing offsets outside Kafka]</a></li>
 <li><b>Idempotent producer chỉ phủ "một session"</b>; resend ở tầng ứng dụng "cannot be de-duplicated" (Bài 4). <a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">[KafkaProducer javadoc]</a></li>
 </ul>
+<figure class="diagram">
+<script type="text/mermaid">
+sequenceDiagram
+participant K as Kafka (partition payments-0)
+participant C as Consumer
+participant DB as DB đích
+K->>C: record ở offset 41
+C->>DB: BEGIN, ghi kết quả, ghi offset kế tiếp = 42 (payments-0), COMMIT
+Note over C,DB: kết quả và offset cùng còn, hoặc cùng mất
+K->>C: record ở offset 42
+C->>DB: BEGIN, ghi kết quả...
+Note over C: chết trước COMMIT: DB rollback cả kết quả lẫn offset
+Note over C: khởi động lại
+C->>DB: đọc offset đã lưu của payments-0
+DB-->>C: 42
+C->>K: seek(payments-0, 42)
+K->>C: record ở offset 42, xử lý lại đúng một lần
+</script>
+<figcaption>Sequence: offset nằm trong cùng giao dịch DB với kết quả, nên sau khi chết, consumer seek() tới đúng chỗ DB đã ghi nhận, không mất và không trùng.</figcaption>
+</figure>
 
 <h3>Idempotent consumer và outbox là pattern ứng dụng</h3>
 <ul class="tight">

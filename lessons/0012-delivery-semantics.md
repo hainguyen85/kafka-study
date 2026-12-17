@@ -26,12 +26,63 @@ Chuỗi có hai nửa: nửa ghi (producer → broker) và nửa đọc (broker 
 
 - **Nửa ghi.** Producer không retry thì có thể mất (at-most-once). Có retry thì không mất nhưng có thể ghi trùng (at-least-once). Retry cộng idempotence thì không trùng do retry trong một session ([Bài 4b](0010-idempotent-producer.md)). Độ bền phía broker (`acks=all`, `min.insync.replicas`) quyết định message đã ack có còn hay không ([Bài 4](0004-producer-durability.md)).
 - **Nửa đọc: thứ tự giữa "xử lý" và "lưu vị trí".** Docs: đọc, *lưu vị trí*, rồi mới xử lý thì "corresponds to at-most-once" vì consumer chết giữa chừng thì message chưa được xử lý; đọc, xử lý, rồi *lưu vị trí* thì "corresponds to the at-least-once semantics". [[Design]](https://kafka.apache.org/44/design/design/) Trong Spring, "lưu vị trí" là thời điểm commit offset ([Bài 5](0005-consumer-offset-commit.md), mục "Commit offset xảy ra lúc nào").
+
+```mermaid
+sequenceDiagram
+participant K as Kafka
+participant C as Consumer
+participant DB as Tác dụng phụ (DB, SMS)
+Note over K,DB: Cách 1: lưu vị trí trước, xử lý sau
+K->>C: message M ở offset 10
+C->>K: commit: lần sau đọc từ 11
+Note over C: chết trước khi xử lý M
+K->>C: chạy lại, đọc từ 11
+Note over K,DB: M không bao giờ được xử lý: at-most-once, mất
+Note over K,DB: Cách 2: xử lý trước, lưu vị trí sau
+K->>C: message M ở offset 10
+C->>DB: xử lý M
+Note over C: chết trước khi commit
+K->>C: chạy lại, đọc lại từ 10: M lần nữa
+C->>DB: xử lý M lần 2
+Note over K,DB: không mất nhưng trùng: at-least-once
+```
+
+*Sequence: cùng một lần consumer chết, thứ tự giữa "xử lý" và "lưu vị trí" quyết định message bị mất hay bị xử lý hai lần.*
+
 ## 3. Exactly-once: hai phạm vi khác nhau
 
 - **Kafka → Kafka:** đọc topic, ghi topic khác, và "write the offset to Kafka in the same transaction as the output topics". Kafka làm được bằng transaction + consumer `read_committed` ([Bài 7](0007-idempotent-consumer-transactions.md)).
 - **Kafka → hệ thống ngoài (DB, API):** "generally requires cooperation with such systems". Hai cách docs nêu: two-phase commit (nhiều hệ thống không hỗ trợ), hoặc "letting the consumer store its offset in the same place as its output". Cách thực tế phổ biến: at-least-once + consumer idempotent, để tác dụng phụ chỉ xảy ra một lần dù message tới nhiều lần.
 
 [[Design]](https://kafka.apache.org/44/design/design/)
+
+```mermaid
+flowchart TB
+subgraph KK["Kafka → Kafka: Kafka tự làm được"]
+direction LR
+I1["Topic đầu vào"] --> A1["Ứng dụng xử lý"]
+subgraph TX["Một transaction Kafka"]
+O1["Ghi topic đầu ra"]
+F1["Ghi offset đầu vào"]
+end
+A1 --> TX
+TX --> R1["Consumer read_committed<br/>chỉ thấy kết quả đã commit"]
+end
+subgraph KD["Kafka → DB / API: cần hệ thống ngoài hợp tác"]
+direction LR
+I2["Topic đầu vào"] --> A2["Consumer"]
+A2 --> W1["Cách docs nêu: lưu offset cùng chỗ với output,<br/>trong một transaction của DB"]
+A2 --> W2["Cách phổ biến: at-least-once<br/>+ consumer idempotent (chống trùng theo mã)"]
+end
+KK ~~~ KD
+class TX,R1 ok
+class W1,W2 warn
+classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
+classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19
+classDef warn fill:#dfeaf7,stroke:#1d5fa8,color:#1c1b19
+```
+
+*Flow: transaction Kafka gói được output và offset khi cả hai đều nằm trong Kafka; khi output nằm ở DB hay API thì phải để bên đó cùng lưu offset hoặc tự chống trùng.*
 
 ## 4. Chọn ngữ nghĩa theo loại dữ liệu
 
