@@ -6,7 +6,7 @@
 
 Key, partition và offset: ba thứ quyết định thứ tự và vị trí của mọi message. Đây là phóng to vào một chi tiết của [bức tranh ở Bài 1](0001-kafka-big-picture.md).
 
-**Thắng lợi của bài này:** sau ~20 phút bạn nói được "message của một tài xế (hay một tài khoản chứng khoán) nằm ở partition nào, thứ tự được đảm bảo tới đâu, và vì sao đổi số partition là chuyện nguy hiểm", rồi chọn đúng key cho một consumer cụ thể.
+**Mục tiêu của bài:** sau ~20 phút bạn nói được "message của một tài xế (hay một tài khoản chứng khoán) nằm ở partition nào, thứ tự được đảm bảo tới đâu, và vì sao đổi số partition là chuyện nguy hiểm", rồi chọn đúng key cho một consumer cụ thể.
 
 ## 1. Ba khái niệm
 

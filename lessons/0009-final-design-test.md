@@ -6,7 +6,7 @@
 
 Đây là bài kiểm tra cuối trong mission của bạn. Không có phần kiến thức mới: bạn dùng những gì đã học và chúng ta xem chỗ nào còn hổng.
 
-**Thắng lợi của bài này:** một thẻ thiết kế hoàn chỉnh cho bài toán lạ, tự chấm bằng thang bên dưới, và một danh sách ngắn những chỗ cần học lại (nếu có).
+**Mục tiêu của bài:** một thẻ thiết kế hoàn chỉnh cho bài toán lạ, tự chấm bằng thang bên dưới, và một danh sách ngắn những chỗ cần học lại (nếu có).
 
 ## 1. Phần A: gọi lại tổng hợp (10 phút, không nhìn bài cũ)
 

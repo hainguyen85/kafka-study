@@ -13,7 +13,7 @@
 <h1>Bài 5b: Rebalance</h1>
 <p class="lede">Rebalance là lúc group chia lại partition. Mỗi lần deploy, scale hay một consumer chết, group phải chia lại partition. Đó là lúc message đứng yên và message bị xử lý lại.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn kể được 5 nguyên nhân gây rebalance, dự đoán partition nào dừng ở eager và ở cooperative, và chọn được cấu hình (cooperative, static membership, giao thức consumer, commit khi bị thu hồi) cho một service deploy thường xuyên.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn kể được 5 nguyên nhân gây rebalance, dự đoán partition nào dừng ở eager và ở cooperative, và chọn được cấu hình (cooperative, static membership, giao thức consumer, commit khi bị thu hồi) cho một service deploy thường xuyên.</p>
 
 <h2>1. Bốn câu hỏi về rebalance</h2>
 <p><b>Rebalance</b> là lúc group coordinator (một broker) chia lại partition giữa các consumer trong group. Bốn câu hỏi dưới đây đủ để bạn đoán trước hệ quả của mỗi lần deploy, scale hay sự cố.</p>

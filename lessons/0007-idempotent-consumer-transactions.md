@@ -6,7 +6,7 @@
 
 Không mất nghĩa là có thể trùng. Bài 4-6 đẩy bạn về phía "ít nhất một lần"; bài này lo nửa còn lại: tác dụng phụ chỉ xảy ra một lần dù message được giao nhiều lần.
 
-**Thắng lợi của bài này:** bạn thiết kế được consumer chống trùng đúng chỗ (cùng transaction DB với tác dụng phụ), giải thích vì sao "dedup trong RAM" vẫn sai, và nói được exactly-once của Kafka phủ tới đâu và dừng ở đâu.
+**Mục tiêu của bài:** bạn thiết kế được consumer chống trùng đúng chỗ (cùng transaction DB với tác dụng phụ), giải thích vì sao "dedup trong RAM" vẫn sai, và nói được exactly-once của Kafka phủ tới đâu và dừng ở đâu.
 
 ## 1. Ba công cụ
 

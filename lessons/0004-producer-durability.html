@@ -13,7 +13,7 @@
 <h1>Bài 4: Producer và độ bền</h1>
 <p class="lede">"Đã báo thành công" không có nghĩa là "không mất". Bài này tách yêu cầu <i>không mất message</i> ở phía ghi thành bốn núm vặn: <code>acks</code>, <code>min.insync.replicas</code>, retry/timeout, idempotence.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> với một cấu hình producer + topic bất kỳ, bạn dự đoán đúng "kill leader lúc này thì message nào mất" (bằng mô phỏng ở mục 2), và có sẵn lab chạy trên cụm 3 broker để kiểm chứng (mục 4).</p>
+<p class="win"><b>Mục tiêu của bài:</b> với một cấu hình producer + topic bất kỳ, bạn dự đoán đúng "kill leader lúc này thì message nào mất" (bằng mô phỏng ở mục 2), và có sẵn lab chạy trên cụm 3 broker để kiểm chứng (mục 4).</p>
 
 <h2>1. Bốn núm vặn của "không mất"</h2>
 <p>Producer nhận ack chưa chắc dữ liệu đã an toàn. Ở phía ghi, "không mất" là bốn núm vặn, mỗi núm trả lời một câu hỏi: ack khi nào, tối thiểu mấy bản sao, lỗi thì làm gì, gửi lại có trùng không.</p>

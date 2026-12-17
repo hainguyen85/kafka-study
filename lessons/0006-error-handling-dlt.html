@@ -13,7 +13,7 @@
 <h1>Bài 6: Poison pill, retry, DLT</h1>
 <p class="lede">Một message hỏng thì Kafka làm gì? Spring Kafka mặc định bỏ nó đi. Với yêu cầu "không mất", hành vi mặc định khi xử lý lỗi là thứ nguy hiểm nhất bạn chưa nhìn thấy.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn dự đoán đúng số phận của một message hỏng trong ba cấu hình (mặc định, có DLT, retry topic), tự cấu hình <code>DefaultErrorHandler</code> + <code>DeadLetterPublishingRecoverer</code>, và nói được khác biệt giữa blocking retry và non-blocking retry.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn dự đoán đúng số phận của một message hỏng trong ba cấu hình (mặc định, có DLT, retry topic), tự cấu hình <code>DefaultErrorHandler</code> + <code>DeadLetterPublishingRecoverer</code>, và nói được khác biệt giữa blocking retry và non-blocking retry.</p>
 
 <h2>1. Ba khái niệm</h2>
 <p>Một record làm listener ném exception đi qua ba chặng: nó có phải <b>poison pill</b> không, có nên <b>retry</b> không và retry kiểu gì (blocking hay non-blocking), hết lượt thì để vào đâu (<b>DLT</b>). Mỗi chặng chỉ có vài ý cần nhớ.</p>

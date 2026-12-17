@@ -13,7 +13,7 @@
 <h1>Bài 4b: Idempotent producer, gửi lại mà không trùng</h1>
 <p class="lede">Bài 4 lo "không mất". Cái giá của không mất là gửi lại; bài này lo để gửi lại không sinh bản trùng, và chỉ ra chỗ nó không lo được.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn giải thích được cơ chế producer ID + sequence number, dự đoán đúng kết quả của 4 tình huống gửi lại (mô phỏng ở mục 6), và viết được cấu hình Spring Kafka tường minh khiến cấu hình sai lộ ra ngay lúc khởi động.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn giải thích được cơ chế producer ID + sequence number, dự đoán đúng kết quả của 4 tình huống gửi lại (mô phỏng ở mục 6), và viết được cấu hình Spring Kafka tường minh khiến cấu hình sai lộ ra ngay lúc khởi động.</p>
 
 <h2>1. Vấn đề: gửi lại sinh bản trùng</h2>
 <p>Không nhận được ack thì producer phải gửi lại. Producer không biết lần gửi trước đã ghi hay chưa. Nếu lần trước thật ra đã ghi thì log có hai bản. Docs gọi đó là at-least-once: "the message may be written to the log again during resending if the original request had in fact succeeded." <a href="https://kafka.apache.org/44/design/design/">[Design: Message Delivery Semantics]</a></p>

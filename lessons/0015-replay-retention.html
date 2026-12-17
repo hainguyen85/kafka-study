@@ -13,7 +13,7 @@
 <h1>Bài 8c: Đọc lại, audit, giữ dữ liệu</h1>
 <p class="lede">Kafka không xoá message khi đã đọc. Đó là lý do bạn đọc lại được: dựng lại số dư sau một bug, chạy lại một phiên giao dịch, phục vụ audit. Nhưng "giữ được" có giới hạn, và có vài bẫy làm bạn đọc lại sai chỗ.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn đọc lại được dữ liệu từ một mốc thời gian bằng Spring Kafka và bằng CLI, tự thấy bẫy múi giờ của lệnh reset offset, và nói được Kafka bảo đảm gì, không bảo đảm gì khi làm audit.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn đọc lại được dữ liệu từ một mốc thời gian bằng Spring Kafka và bằng CLI, tự thấy bẫy múi giờ của lệnh reset offset, và nói được Kafka bảo đảm gì, không bảo đảm gì khi làm audit.</p>
 
 <h2>1. Bốn khái niệm</h2>
 <figure class="diagram">

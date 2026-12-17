@@ -13,7 +13,7 @@
 <h1>Bài 8b: Quá tải, thông lượng, độ trễ</h1>
 <p class="lede">Kafka không sập khi quá tải: nó để dữ liệu chờ. Chờ ở bộ đệm của producer thì thread gửi bị chặn; chờ trên đĩa broker thì consumer tụt lại (lag). Bài này dạy bạn đọc và điều khiển hai chỗ chờ đó.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn tự đo được thông lượng của producer với ba cấu hình trên cụm 3 broker, đọc được lag của một group, và giải thích được vì sao hạ <code>acks</code> không làm consumer thấy dữ liệu sớm hơn.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn tự đo được thông lượng của producer với ba cấu hình trên cụm 3 broker, đọc được lag của một group, và giải thích được vì sao hạ <code>acks</code> không làm consumer thấy dữ liệu sớm hơn.</p>
 
 <h2>1. Bốn khái niệm</h2>
 <p>Đường đi của một record khi tải cao: <code>send()</code> đưa record vào bộ đệm, producer gom thành lô theo partition, nén cả lô, gửi một request; broker lưu nguyên dạng nén; consumer kéo về và giải nén. Mỗi chặng có một chỗ có thể nghẽn.</p>

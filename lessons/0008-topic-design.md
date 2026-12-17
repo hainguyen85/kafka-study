@@ -6,7 +6,7 @@
 
 Topic được thiết kế trước khi viết code, và có bảy quyết định không sửa lại được dễ dàng. Bài 4-7 là cấu hình để chữa. Bài này là cấu hình để khỏi phải chữa: những gì phải chốt trong tài liệu thiết kế topic.
 
-**Thắng lợi của bài này:** với một bài toán, bạn điền được "thẻ thiết kế topic" (key, số partition, RF/minISR, retention hay compaction, kích thước message, tên, schema) kèm lý do và đánh đổi, biết quyết định nào gần như không đổi lại được, và viết được tài liệu thiết kế đủ để team khác tạo topic mà không phải hỏi lại.
+**Mục tiêu của bài:** với một bài toán, bạn điền được "thẻ thiết kế topic" (key, số partition, RF/minISR, retention hay compaction, kích thước message, tên, schema) kèm lý do và đánh đổi, biết quyết định nào gần như không đổi lại được, và viết được tài liệu thiết kế đủ để team khác tạo topic mà không phải hỏi lại.
 
 ## 1. Bảy quyết định khi thiết kế topic
 

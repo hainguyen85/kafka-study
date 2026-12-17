@@ -6,7 +6,7 @@
 
 Bài 4 lo phía ghi, Bài 5 lo phía đọc. Ngữ nghĩa giao hàng là kết quả của cả hai cộng lại, và là câu đầu tiên cần chốt khi thiết kế một luồng sự kiện.
 
-**Thắng lợi của bài này:** với một luồng dữ liệu bất kỳ, bạn chọn ngữ nghĩa giao hàng, chỉ ra producer và consumer phải cấu hình gì để đạt nó, và chỉ ra chỗ ngữ nghĩa đó có thể bị phá.
+**Mục tiêu của bài:** với một luồng dữ liệu bất kỳ, bạn chọn ngữ nghĩa giao hàng, chỉ ra producer và consumer phải cấu hình gì để đạt nó, và chỉ ra chỗ ngữ nghĩa đó có thể bị phá.
 
 ## 1. Ba ngữ nghĩa giao hàng
 

@@ -6,7 +6,7 @@
 
 Một message hỏng thì Kafka làm gì? Spring Kafka mặc định bỏ nó đi. Với yêu cầu "không mất", hành vi mặc định khi xử lý lỗi là thứ nguy hiểm nhất bạn chưa nhìn thấy.
 
-**Thắng lợi của bài này:** bạn dự đoán đúng số phận của một message hỏng trong ba cấu hình (mặc định, có DLT, retry topic), tự cấu hình `DefaultErrorHandler` + `DeadLetterPublishingRecoverer`, và nói được khác biệt giữa blocking retry và non-blocking retry.
+**Mục tiêu của bài:** bạn dự đoán đúng số phận của một message hỏng trong ba cấu hình (mặc định, có DLT, retry topic), tự cấu hình `DefaultErrorHandler` + `DeadLetterPublishingRecoverer`, và nói được khác biệt giữa blocking retry và non-blocking retry.
 
 ## 1. Ba khái niệm
 

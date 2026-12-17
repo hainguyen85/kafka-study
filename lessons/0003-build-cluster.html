@@ -13,7 +13,7 @@
 <h1>Bài 3: Dựng cụm 3 broker</h1>
 <p class="lede">Đọc về leader và replica thì dễ quên. Dựng cụm, kill một broker và tận mắt thấy leader, ISR đổi thì nhớ lâu.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn có cụm 3 broker chạy trên máy, tạo được topic có RF=3, đọc được <code>--describe</code>, và giải thích được vì sao kill 1 broker thì cụm vẫn chạy còn kill 2 thì không.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn có cụm 3 broker chạy trên máy, tạo được topic có RF=3, đọc được <code>--describe</code>, và giải thích được vì sao kill 1 broker thì cụm vẫn chạy còn kill 2 thì không.</p>
 
 <h2>1. Bốn khái niệm của một cụm</h2>
 <p>Một cụm Kafka có hai loại việc: <b>controller</b> giữ metadata (partition nào, leader ở đâu), <b>broker</b> giữ dữ liệu và phục vụ client. Bài này đi qua bốn khái niệm bạn sẽ thấy tận mắt khi kill broker trong lab.</p>

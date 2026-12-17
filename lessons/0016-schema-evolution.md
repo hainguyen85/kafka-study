@@ -6,7 +6,7 @@
 
 Kafka chỉ lưu byte. Khi năm team cùng đọc sự kiện thanh toán của một team khác, cái giữ cho họ không vỡ khi định dạng thay đổi là một hợp đồng: schema, cùng một registry kiểm tra mọi thay đổi trước khi nó lên production.
 
-**Thắng lợi của bài này:** bạn chạy Schema Registry trên cụm của mình, gửi sự kiện Avro bằng Spring Boot với ba phiên bản schema, tận mắt thấy registry nhận thay đổi an toàn và từ chối thay đổi phá vỡ, và đọc được schema id nằm trong từng message.
+**Mục tiêu của bài:** bạn chạy Schema Registry trên cụm của mình, gửi sự kiện Avro bằng Spring Boot với ba phiên bản schema, tận mắt thấy registry nhận thay đổi an toàn và từ chối thay đổi phá vỡ, và đọc được schema id nằm trong từng message.
 
 ## 1. Bốn khái niệm
 

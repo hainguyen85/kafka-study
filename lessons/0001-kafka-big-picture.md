@@ -6,7 +6,7 @@
 
 Bức tranh toàn cảnh trước, từng bộ phận sau.
 
-**Thắng lợi của bài này:** sau ~15 phút bạn kể lại được, không nhìn tài liệu, hành trình của một event đơn hàng từ service gửi tới các service nhận, gọi đúng tên 5 thành phần, và giải thích Kafka khác "gọi API trực tiếp" ở đâu.
+**Mục tiêu của bài:** sau ~15 phút bạn kể lại được, không nhìn tài liệu, hành trình của một event đơn hàng từ service gửi tới các service nhận, gọi đúng tên 5 thành phần, và giải thích Kafka khác "gọi API trực tiếp" ở đâu.
 
 ## Kafka là gì? (định nghĩa ngắn, trước khi vào bài)
 
@@ -33,17 +33,12 @@ Tài liệu chính thức mô tả đúng ý này: "producers and consumers are 
 3. **Mỗi bên đọc theo tốc độ và vị trí của riêng mình.** Vị trí đó chỉ là một con số (offset), bài 2 sẽ đi sâu.
 
 ```mermaid
-flowchart LR
-subgraph LOG["Một partition của topic orders"]
-direction LR
-O0["offset 0<br/>đơn 1"] --- O1["offset 1<br/>đơn 2"] --- O2["offset 2<br/>đơn 3"] --- O3["offset 3<br/>đơn 4"] --- NEW["offset 4<br/>đơn 5 (mới)"]
-end
-P["Order (producer)"] -->|"chỉ ghi thêm vào cuối"| NEW
-I["Group Inventory (chậm)<br/>đang đọc offset 1"] -.->|"kéo"| O1
-N["Group Notification<br/>đang đọc offset 4"] -.->|"kéo"| NEW
-A["Group mới Analytics"] -.->|"mặc định latest: chỉ đọc đơn ghi sau khi nó vào"| NEW
-A -.->|"cấu hình earliest: đọc lại từ đầu"| O0
-class NEW ok
+flowchart TB
+P["Order (producer)"] -->|"chỉ ghi thêm vào cuối"| L["Một partition của topic orders<br/>offset 0: đơn 1<br/>offset 1: đơn 2<br/>offset 2: đơn 3<br/>offset 3: đơn 4<br/>offset 4: đơn 5 (mới)<br/>đơn đã đọc vẫn còn, tới hết retention"]
+L -.->|"tự kéo"| I["Group Inventory (chậm)<br/>đang đọc offset 1"]
+L -.->|"tự kéo"| N["Group Notification<br/>đang đọc offset 4"]
+L -.->|"tự kéo"| A["Group mới Analytics<br/>latest (mặc định): chỉ đọc đơn ghi sau khi vào<br/>earliest: đọc lại từ offset 0"]
+class L ok
 class I warn
 classDef bad fill:#fbe9e7,stroke:#b3261e,color:#1c1b19
 classDef ok fill:#e6f4ea,stroke:#1b7a3d,color:#1c1b19

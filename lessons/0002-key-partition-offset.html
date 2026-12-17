@@ -13,7 +13,7 @@
 <h1>Bài 2: Một giao dịch đi vào Kafka nằm ở đâu?</h1>
 <p class="lede">Key, partition và offset: ba thứ quyết định thứ tự và vị trí của mọi message. Đây là phóng to vào một chi tiết của <a href="0001-kafka-big-picture.html">bức tranh ở Bài 1</a>.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> sau ~20 phút bạn nói được "message của một tài xế (hay một tài khoản chứng khoán) nằm ở partition nào, thứ tự được đảm bảo tới đâu, và vì sao đổi số partition là chuyện nguy hiểm", rồi chọn đúng key cho một consumer cụ thể.</p>
+<p class="win"><b>Mục tiêu của bài:</b> sau ~20 phút bạn nói được "message của một tài xế (hay một tài khoản chứng khoán) nằm ở partition nào, thứ tự được đảm bảo tới đâu, và vì sao đổi số partition là chuyện nguy hiểm", rồi chọn đúng key cho một consumer cụ thể.</p>
 
 <h2>1. Ba khái niệm</h2>
 <p>Một message đi vào topic qua ba bước: producer nhìn <b>key</b>, key quyết định <b>partition</b>, partition gắn cho message một <b>offset</b>. Mỗi bước chỉ có vài ý cần nhớ.</p>

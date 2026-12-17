@@ -13,7 +13,7 @@
 <h1>Bài 7: Idempotent consumer, outbox, transaction</h1>
 <p class="lede">Không mất nghĩa là có thể trùng. Bài 4-6 đẩy bạn về phía "ít nhất một lần"; bài này lo nửa còn lại: tác dụng phụ chỉ xảy ra một lần dù message được giao nhiều lần.</p>
 
-<p class="win"><b>Thắng lợi của bài này:</b> bạn thiết kế được consumer chống trùng đúng chỗ (cùng transaction DB với tác dụng phụ), giải thích vì sao "dedup trong RAM" vẫn sai, và nói được exactly-once của Kafka phủ tới đâu và dừng ở đâu.</p>
+<p class="win"><b>Mục tiêu của bài:</b> bạn thiết kế được consumer chống trùng đúng chỗ (cùng transaction DB với tác dụng phụ), giải thích vì sao "dedup trong RAM" vẫn sai, và nói được exactly-once của Kafka phủ tới đâu và dừng ở đâu.</p>
 
 <h2>1. Ba công cụ</h2>
 <p>At-least-once nghĩa là message có thể tới nhiều lần (ba ngữ nghĩa giao hàng ở <a href="0012-delivery-semantics.html">Bài 5c</a>). Ba công cụ dưới đây đứng ở ba chỗ khác nhau của luồng: <b>outbox</b> ở phía phát, <b>transaction</b> trong Kafka, <b>idempotent consumer</b> ở phía nhận.</p>
